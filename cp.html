@@ -9,10 +9,10 @@
 :root{color-scheme:dark;--bg:#000;--sf:#060908;--tx:#c9cecc;--hd:#e0e4df;--mu:#9ba69e;--ln:#29332d;--ac:#b7cfb0;--at:#0b0f0c;--ok:#9fd49a;--bd:#e0998b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html{background:#000;scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 Georgia,"Times New Roman",serif;-webkit-text-size-adjust:100%}
-main{max-width:660px;margin:auto;padding:32px 18px 56px}[hidden]{display:none!important}
+main{max-width:660px;margin:auto;padding:14px 18px 40px}[hidden]{display:none!important}
 .eyebrow,.lbl,.tag,.topic,.stats,.top,.r2,.msg,.src,.hint,button,select,input,textarea{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 .eyebrow{font-size:.7rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--mu)}
-h1{font-size:1.4rem;font-weight:400;line-height:1.2;letter-spacing:-.02em;color:var(--hd);margin:8px 0 16px}
+h1{font-size:1.4rem;font-weight:400;line-height:1.2;letter-spacing:-.02em;color:var(--hd);margin:0 0 10px}
 button{cursor:pointer;color:var(--tx);background:transparent;border:1px solid var(--ln);border-radius:8px;padding:10px 16px;font-size:.88rem}button:hover{border-color:var(--ac)}
 button.p{background:var(--ac);color:var(--at);border-color:var(--ac)}button:disabled{opacity:.4;cursor:default}
 select,input[type=text],textarea{color:var(--tx);background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:9px 11px;font-size:.9rem}
@@ -27,7 +27,7 @@ select,input[type=text],textarea{color:var(--tx);background:var(--sf);border:1px
 .modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:16px}.modes button{text-align:left;padding:12px 14px;font:.95rem Georgia,serif;color:var(--hd)}.modes small{display:block;font:.75rem system-ui,sans-serif;color:var(--mu);margin-top:3px}
 .src{display:grid;grid-template-columns:1fr 90px 44px;gap:10px;align-items:center;font-size:.78rem;margin:6px 0;color:var(--mu)}
 .trk{height:2px;background:var(--ln);overflow:hidden}.fl{height:100%;background:var(--ac);width:0;transition:width .25s}
-.top{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;color:var(--mu);margin-bottom:10px}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;color:var(--mu);margin-bottom:6px}
 .card{position:relative;height:clamp(320px,58vh,480px);overflow-y:auto;border-top:1px solid var(--ln);border-bottom:1px solid var(--ln);padding:44px 6px 26px;display:flex;flex-direction:column;align-items:center;text-align:center}.card::before,.card::after{content:"";flex:0 0 0}.card::before{margin-top:auto}.card::after{margin-bottom:auto}
 .tag,.topic{position:absolute;top:14px;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mu)}.tag{left:4px}.topic{right:4px}
 .word{font-size:1.9rem;font-weight:400;line-height:1.15;letter-spacing:-.02em;color:var(--hd);margin-bottom:10px}.word.sm{font-size:1.3rem}
@@ -43,8 +43,7 @@ textarea{width:100%;min-height:90px;margin-top:10px;font-family:Georgia,serif;fo
 ::selection{background:#31432e;color:#eef1ec}
 @media(max-width:480px){main{padding:28px 16px 44px}}
 </style></head><body><main>
-<div class="eyebrow">Daily practice · vocabulary, speaking, grammar</div>
-<h1>Card Practice <small style="font-size:.6rem;color:var(--mu);font-weight:400">v8</small></h1>
+<h1>Card Practice <small style="font-size:.6rem;color:var(--mu);font-weight:400">v9</small></h1>
 <section id="home">
  <div class="stats" id="stats"></div>
  <label class="drop" id="drop" for="file"><strong>Add card sheets</strong><p>Choose one or several HTML files, or drag them here. They are saved on this device.</p></label>
@@ -72,7 +71,7 @@ textarea{width:100%;min-height:90px;margin-top:10px;font-family:Georgia,serif;fo
 </section>
 <section id="sess" hidden>
  <div class="top"><button id="exit">← Home</button><span id="pc"></span><span id="ps"></span></div>
- <div class="trk" style="margin-bottom:12px"><div class="fl" id="fill" style="background:var(--ac)"></div></div>
+ <div class="trk" style="margin-bottom:6px"><div class="fl" id="fill" style="background:var(--ac)"></div></div>
  <div class="card" id="body"></div><div class="act" id="act" hidden></div>
 </section>
 <section id="done" class="box fin" hidden>
