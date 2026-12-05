@@ -40,10 +40,13 @@ select,input[type=text],textarea{color:var(--tx);background:var(--sf);border:1px
 textarea{width:100%;min-height:90px;margin-top:10px;font-family:Georgia,serif;font-size:.95rem}.fbk{text-align:left;white-space:pre-wrap;width:100%;margin-top:12px;font-size:.95rem}
 .act{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.act button{padding:15px}.again{color:var(--bd);border-color:var(--bd)}.got{color:var(--ok);border-color:var(--ok)}
 .fin{text-align:center;padding:36px 18px}.sc{font-size:2.4rem;color:var(--hd);letter-spacing:-.04em}.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}.miss{max-width:420px;margin:14px auto 0;text-align:left;font-size:.92rem;color:var(--mu)}
+.cd{font:600 .8rem system-ui,sans-serif;color:var(--ac);margin-left:10px;vertical-align:middle;letter-spacing:0}
+.act .tk{display:flex;align-items:center;gap:6px;font:.8rem system-ui,sans-serif;color:var(--mu);border:1px solid var(--ln);border-radius:8px;padding:12px 12px;cursor:pointer}
+.act .tks{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px}.act .tk{justify-content:center}
 ::selection{background:#31432e;color:#eef1ec}
 @media(max-width:480px){main{padding:28px 16px 44px}}
 </style></head><body><main>
-<h1>Card Practice <small style="font-size:.6rem;color:var(--mu);font-weight:400">v9</small></h1>
+<h1>Card Practice <small style="font-size:.6rem;color:var(--mu);font-weight:400">v15</small></h1>
 <section id="home">
  <div class="stats" id="stats"></div>
  <label class="drop" id="drop" for="file"><strong>Add card sheets</strong><p>Choose one or several HTML files, or drag them here. They are saved on this device.</p></label>
@@ -54,11 +57,12 @@ textarea{width:100%;min-height:90px;margin-top:10px;font-family:Georgia,serif;fo
   <div class="box">
    <div class="lbl">Level (none selected = all)</div><div class="bar" id="lv"></div>
    <div class="r2"><label>Topic <select id="top"></select></label><label>Deck <select id="dk"></select></label><label>Source <select id="src"></select></label></div>
-   <div class="r2"><label><input type="checkbox" id="shuf" checked> Shuffle</label><label><input type="checkbox" id="due"> Due cards only</label><label><input type="checkbox" id="rev"> Flashcards: meaning → word</label><label>Cards <select id="n"><option>10</option><option selected>20</option><option>50</option><option value="9999">All</option></select></label></div>
+   <div class="r2"><label><input type="checkbox" id="shuf" checked> Shuffle</label><label><input type="checkbox" id="due"> Due cards only</label><label><input type="checkbox" id="rev"> Flashcards: meaning → word</label><label>Cards <select id="n"><option>10</option><option selected>20</option><option>50</option><option value="9999">All</option></select></label><label>Auto-teacher pause <select id="gap"><option value="3">3s</option><option value="5" selected>5s</option><option value="8">8s</option></select></label></div>
    <div id="cnt"></div>
   </div>
   <div class="modes" id="modes">
    <button data-m="flash">Flashcards<small>Flip, then rate yourself</small></button>
+   <button data-m="auto">Auto-teacher<small>Hands-free: it speaks, you repeat</small></button>
    <button data-m="cloze">Fill the blank<small>Complete the example sentence</small></button>
    <button data-m="type">Type it<small>Read the meaning, type the word</small></button>
    <button data-m="quiz">Quiz<small>Pick the right word of four</small></button>
@@ -82,7 +86,7 @@ textarea{width:100%;min-height:90px;margin-top:10px;font-family:Georgia,serif;fo
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 const LS={g(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let lib=LS.g('cp_lib',{}),prog=LS.g('cp_prog',{}),st=LS.g('cp_st',{streak:0,last:'',today:0}),lv=new Set(),S=null,SAMPLE=null,clr=false;
+let SET=LS.g('cp_set',{}),AT=null,lib=LS.g('cp_lib',{}),prog=LS.g('cp_prog',{}),st=LS.g('cp_st',{streak:0,last:'',today:0}),lv=new Set(SET.lv||[]),S=null,SAMPLE=null,clr=false;
 const IV=[0,6e5,864e5,2592e5,6048e5,18144e5],day=o=>new Date(Date.now()+o*864e5).toISOString().slice(0,10);
 const rich=el=>el?[...el.childNodes].map(n=>n.nodeName==='B'?'<b>'+esc(n.textContent)+'</b>':n.nodeName==='I'?'<i>'+esc(n.textContent)+'</i>':n.nodeName==='BR'?'<br>':esc(n.textContent)).join(''):'';
 Object.keys(lib).forEach(k=>{if(!k.includes('|')){const c=lib[k];c.type='Vocab';c.id='Vocab|'+k;lib[c.id]=c;delete lib[k];if(prog[k]){prog[c.id]=prog[k];delete prog[k]}}});
@@ -111,7 +115,7 @@ function home(){
  const sk=st.last===day(0)||st.last===day(-1)?st.streak:0;
  $('#stats').innerHTML=has?`<span>🔥 <b>${sk}</b> day streak</span><span><b>${st.last===day(0)?st.today:0}</b> answers today</span><span><b>${all.filter(due).length}</b> due now</span><span><b>${all.filter(mast).length}</b>/${all.length} mastered</span>`:'';
  if(!has)return;
- const opts=(id,vals,lab)=>{const v=$(id).value;$(id).innerHTML=`<option value="">${lab}</option>`+[...new Set(vals)].sort().map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')};
+ const opts=(id,vals,lab)=>{const v=$(id).options.length>1?$(id).value:(SET[id.slice(1)]||'');$(id).innerHTML=`<option value="">${lab}</option>`+[...new Set(vals)].sort().map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')};
  opts('#dk',all.map(c=>c.type),'All decks');opts('#top',all.map(c=>c.topic).filter(Boolean),'All topics');opts('#src',all.map(c=>c.src),'All sources');
  $('#lv').innerHTML=['B1','B2','C1','C2'].filter(l=>all.some(c=>c.lvl===l)).map(l=>`<button class="chip${lv.has(l)?' on':''}" data-l="${l}">${l}</button>`).join('');
  const p=pool();$('#cnt').textContent=`${p.length} cards match · ${p.filter(due).length} due now`;
@@ -119,6 +123,34 @@ function home(){
  $('#bysrc').innerHTML=Object.entries(g).map(([k,v])=>`<div class="src"><span>${esc(k)}</span><div class="trk"><div class="fl" style="width:${v[0]/v[1]*100}%"></div></div><span>${v[0]}/${v[1]}</span></div>`).join('');
  $('#wm').hidden=!SAMPLE;
 }
+function save(){SET={top:$('#top').value,src:$('#src').value,dk:$('#dk').value,n:$('#n').value,gap:$('#gap').value,shuf:$('#shuf').checked,due:$('#due').checked,rev:$('#rev').checked,rex:$('#rx1')?$('#rx1').checked:SET.rex,ruse:$('#rx2')?$('#rx2').checked:SET.ruse,lv:[...lv]};LS.s('cp_set',SET)}
+$('#shuf').checked=SET.shuf!==false;$('#due').checked=!!SET.due;$('#rev').checked=!!SET.rev;if(SET.n)$('#n').value=SET.n;if(SET.gap)$('#gap').value=SET.gap;
+$('#home').addEventListener('change',save);$('#act').addEventListener('change',save);
+const plain=h=>new DOMParser().parseFromString(h,'text/html').body.textContent,dead=id=>!AT||AT.id!==id,zz=ms=>new Promise(r=>setTimeout(r,ms));
+const sp=t=>new Promise(r=>{let d=0;const f=()=>{if(!d){d=1;r()}};speak(t,0,f);setTimeout(f,14000)});
+const autoFront=c=>`<div class="word">${esc(c.word)}<span class="cd" id="cd"></span></div><div class="meta">${esc(c.meta)}</div>`;
+async function cdn(sec,id){for(let k=sec;k>0&&!dead(id);k--){const e=$('#cd');if(e)e.textContent=k;await zz(1000)}const e=$('#cd');if(e)e.textContent=''}
+async function runAT(id){
+ while(!dead(id)&&S.i<S.deck.length){
+  const c=S.deck[S.i],gap=Number($('#gap').value)||5;
+  render();await sp(c.word);if(dead(id))return;await cdn(gap,id);if(dead(id))return;
+  $('#body').innerHTML=`<span class="tag">${esc(c.tag)}</span><span class="topic">${esc(c.topic)}</span>`+rv(c);$('#body .word').insertAdjacentHTML('beforeend','<span class="cd" id="cd"></span>');
+  await sp(c.word);if(dead(id))return;await sp(plain(c.def.replace(/<br>/g,'. ')));if(dead(id))return;
+  if($('#rx1').checked){await sp(plain(c.ex));if(dead(id))return}
+  if($('#rx2').checked&&c.use){await sp(plain(c.use).replace(/^[^.:]{0,70}:\s*/,''));if(dead(id))return}
+  await cdn(gap,id);if(dead(id))return;S.i++;
+ }
+ if(!dead(id))endAuto();
+}
+function beginAT(){AT={id:1,run:true};const a=$('#act');a.className='act';a.style.cssText='grid-template-columns:repeat(3,1fr)';
+ a.innerHTML='<button id="bk">\u2190 Back</button><button id="pz">Pause</button><button id="sk">Next \u2192</button><div class="tks"><label class="tk"><input type="checkbox" id="rx1"> Example</label><label class="tk"><input type="checkbox" id="rx2"> Use it</label></div>';$('#rx1').checked=!!SET.rex;$('#rx2').checked=!!SET.ruse;
+ $('#bk').onclick=()=>go(-1);$('#sk').onclick=()=>go(1);
+ $('#pz').onclick=()=>{if(!AT)return;if(AT.run){AT.run=false;AT.id++;try{speechSynthesis.cancel()}catch(e){}$('#pz').textContent='Play'}else{AT.run=true;$('#pz').textContent='Pause';runAT(++AT.id)}};
+ try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
+ runAT(1)}
+function go(d){if(!AT)return;AT.id++;try{speechSynthesis.cancel()}catch(e){}S.i=Math.max(0,S.i+d);if(S.i>=S.deck.length)return endAuto();if(AT.run)runAT(AT.id);else render()}
+function stopAT(){if(AT)AT.id++;AT=null;try{speechSynthesis.cancel()}catch(e){}$('#act').style.cssText='';$('#act').className='act'}
+function endAuto(){stopAT();$('#fin').textContent='Round complete';$('#fsub').textContent=S.deck.length+' cards read aloud.';$('#miss').innerHTML='';$('#redo').disabled=false;$('#redo').textContent='Run again';$('#redo').onclick=()=>start('auto',S.deck);show('done')}
 function show(id){['home','sess','done'].forEach(x=>$('#'+x).hidden=x!==id);if(id==='home')home()}
 const sh=a=>{for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
 function start(mode,deck){
@@ -126,14 +158,14 @@ function start(mode,deck){
  if(!deck){let p=pool();if(mode==='cloze')p=p.filter(c=>c.clz&&(c.ans.length||c.loose));if($('#due').checked)p=p.filter(due);
   p.sort((a,b)=>(prog[a.id]?prog[a.id].due:0)-(prog[b.id]?prog[b.id].due:0));deck=p.slice(0,Number($('#n').value));if($('#shuf').checked)sh(deck);}
  if(!deck.length){$('#msg').textContent='No cards match those filters (or none are due). Try loosening them.';return}
- $('#msg').textContent='';S={mode,deck,i:0,res:[],flip:false,chk:false};show('sess');render();
+ $('#msg').textContent='';stopAT();S={mode,deck,i:0,res:[],flip:false,chk:false};show('sess');render();if(mode==='auto')beginAT();
 }
 function note(m){let n=$('#tt');if(!n){n=document.createElement('div');n.id='tt';n.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:8px 12px;font-size:.8rem;z-index:9';document.body.appendChild(n)}n.textContent=m;clearTimeout(n.t);n.t=setTimeout(()=>n.remove(),7000)}
-function speak(t,n){n=n||0;
- try{const ss=window.speechSynthesis;if(!ss){note('Voice check: this browser has no speech support');return}const u=new SpeechSynthesisUtterance(t.replace(/\s*\+.*$/,'')),vs=ss.getVoices(),f=l=>vs.find(v=>v.lang.replace('_','-').toLowerCase()===l.toLowerCase()),rk=x=>x.name===LS.g('cp_voice','')?-1:({'en-us':0,'en-gb':1})[x.lang.replace('_','-').toLowerCase()]??2,en=vs.filter(x=>/^en/i.test(x.lang)).sort((a,b)=>rk(a)-rk(b)),v=en[n];
+function speak(t,n,cb){n=n||0;
+ try{const ss=window.speechSynthesis;if(!ss){note('Voice check: this browser has no speech support');return cb&&cb()}const u=new SpeechSynthesisUtterance(t.replace(/\s*\+.*$/,'')),vs=ss.getVoices(),f=l=>vs.find(v=>v.lang.replace('_','-').toLowerCase()===l.toLowerCase()),rk=x=>x.name===LS.g('cp_voice','')?-1:({'en-us':0,'en-gb':1})[x.lang.replace('_','-').toLowerCase()]??2,en=vs.filter(x=>/^en/i.test(x.lang)).sort((a,b)=>rk(a)-rk(b)),v=en[n];
   if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';u.rate=.9;
-  const info='Voice check: '+vs.length+' voices · '+(v?v.name+' ('+v.lang+')':'default voice');u.onstart=()=>{if(v)LS.s('cp_voice',v.name)};u.onerror=e=>{if(n<2&&en[n+1])return speak(t,n+1);note(info+' · error: '+e.error)};
-  if(ss.speaking||ss.pending){ss.cancel();setTimeout(()=>ss.speak(u),80)}else ss.speak(u)}catch(e){}
+  const info='Voice check: '+vs.length+' voices · '+(v?v.name+' ('+v.lang+')':'default voice');u.onstart=()=>{if(v)LS.s('cp_voice',v.name)};u.onend=()=>cb&&cb();u.onerror=e=>{if(e.error==='interrupted'||e.error==='canceled')return cb&&cb();if(n<2&&en[n+1])return speak(t,n+1,cb);note(info+' · error: '+e.error);cb&&cb()};
+  if(ss.speaking||ss.pending){ss.cancel();setTimeout(()=>ss.speak(u),80)}else ss.speak(u)}catch(e){cb&&cb()}
 }
 try{speechSynthesis.getVoices()}catch(e){}
 const say=w=>`<button class="say" data-say="${esc(w)}">🔊 Listen</button>`;
@@ -142,8 +174,8 @@ const inp=ph=>`<div class="ans"><input type="text" id="in" autocomplete="off" au
 function render(){
  const c=S.deck[S.i],m=S.mode;S.flip=false;S.chk=false;
  $('#pc').textContent=`${S.i+1} / ${S.deck.length}`;$('#ps').textContent=S.res.filter(x=>x===true).length+' correct';$('#fill').style.width=S.i/S.deck.length*100+'%';
- const hd=`<span class="tag">${esc(c.tag)}</span><span class="topic">${esc(c.topic)}</span>`;let h='';$('#act').hidden=true;
- if(m==='story')h=`<div class="meta">${esc(c.type)} · ${esc(c.topic)}</div><div class="word">${esc(c.role)}</div><div class="hint">Say this part of your answer out loud, then tap to compare.</div>`;else if(m==='flash')h=$('#rev').checked?`<div class="defbig">${c.def}</div><div class="hint">Which word or phrase? Tap to reveal.</div>`:`<div class="word">${esc(c.word)}</div><div class="meta">${esc(c.meta)}</div>${say(c.word)}<div class="hint">Tap to reveal the meaning.</div>`;
+ const hd=`<span class="tag">${esc(c.tag)}</span><span class="topic">${esc(c.topic)}</span>`;let h='';$('#act').hidden=m!=='auto';
+ if(m==='auto')h=autoFront(c);else if(m==='story')h=`<div class="meta">${esc(c.type)} · ${esc(c.topic)}</div><div class="word">${esc(c.role)}</div><div class="hint">Say this part of your answer out loud, then tap to compare.</div>`;else if(m==='flash')h=$('#rev').checked?`<div class="defbig">${c.def}</div><div class="hint">Which word or phrase? Tap to reveal.</div>`:`<div class="word">${esc(c.word)}</div><div class="meta">${esc(c.meta)}</div>${say(c.word)}<div class="hint">Tap to reveal the meaning.</div>`;
  else if(m==='cloze')h=`<div class="defbig">${c.clz}</div><div class="sec def"><div class="l">Meaning</div>${c.def}</div>${inp('Type the missing word or phrase')}`;
  else if(m==='type')h=`<div class="meta">${esc(c.meta.split(' · ')[0])}</div><div class="defbig">${c.def}</div>${inp('Type the word or phrase')}`;
  else if(m==='quiz'){const o=sh([c,...sh(Object.values(lib).filter(x=>x.id!==c.id&&x.type===c.type)).slice(0,3)]);S.opts=o;h=`<div class="defbig">${c.def}</div><div id="fb" style="width:100%">`+o.map((x,k)=>`<button class="opt" data-k="${k}">${esc(x.word)}</button>`).join('')+'</div>'}
@@ -179,7 +211,7 @@ async function feedback(){
 function finish(){
  const ok=S.res.filter(x=>x===true).length,miss=S.deck.filter((_,k)=>S.res[k]!==true);
  $('#fin').textContent=ok+' / '+S.deck.length;$('#fsub').textContent=miss.length?`${miss.length} to review. They will come back sooner.`:'Perfect round. Nicely done!';
- $('#miss').innerHTML=miss.map(m=>`<div><b>${esc(m.word)}</b></div>`).join('');$('#redo').disabled=!miss.length;$('#redo').onclick=()=>start(S.mode,miss);show('done');
+ $('#miss').innerHTML=miss.map(m=>`<div><b>${esc(m.word)}</b></div>`).join('');$('#redo').disabled=!miss.length;$('#redo').textContent='Practise missed';$('#redo').onclick=()=>start(S.mode,miss);show('done');
 }
 async function addFiles(fs){
  let add=0,dup=0;for(const f of fs){const cs=parse(await f.text(),f.name);cs.forEach(c=>{if(lib[c.id])dup++;else{lib[c.id]=c;add++}})}
@@ -188,10 +220,10 @@ async function addFiles(fs){
 $('#file').onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
 const dz=$('#drop');['dragenter','dragover'].forEach(v=>dz.addEventListener(v,e=>{e.preventDefault();dz.classList.add('ov')}));
 ['dragleave','drop'].forEach(v=>dz.addEventListener(v,e=>{e.preventDefault();dz.classList.remove('ov')}));dz.addEventListener('drop',e=>addFiles([...e.dataTransfer.files]));
-$('#lv').onclick=e=>{const l=e.target.dataset.l;if(!l)return;lv.has(l)?lv.delete(l):lv.add(l);home()};
+$('#lv').onclick=e=>{const l=e.target.dataset.l;if(!l)return;lv.has(l)?lv.delete(l):lv.add(l);save();home()};
 ['#top','#src','#dk'].forEach(s=>$(s).onchange=home);
 $('#modes').onclick=e=>{const b=e.target.closest('button');if(b)start(b.dataset.m)};
-$('#exit').onclick=$('#home2').onclick=()=>show('home');
+$('#exit').onclick=$('#home2').onclick=()=>{stopAT();show('home')};
 $('#clear').onclick=()=>{if(!clr){clr=true;$('#clear').textContent='Tap again to delete everything';setTimeout(()=>{clr=false;$('#clear').textContent='Clear library and progress'},4000);return}
  lib={};prog={};st={streak:0,last:'',today:0};['cp_lib','cp_prog','cp_st'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});clr=false;$('#clear').textContent='Clear library and progress';home()};
 document.addEventListener('keydown',e=>{if(!S||$('#sess').hidden||!/^(flash|story)$/.test(S.mode)||e.target.closest('input,textarea'))return;
