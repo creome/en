@@ -41,6 +41,7 @@ select,input[type=text],input[type=search]{color:var(--tx);background:var(--sf);
 .sn{display:flex;gap:8px;align-items:flex-start;text-align:left;width:100%;margin-top:8px}.sn .say{margin:2px 0 0;flex:none}
 .rv{border-top:1px solid var(--ln);padding:12px 0}.rv summary{cursor:pointer;color:var(--ac);font:.82rem system-ui,sans-serif}audio{width:100%;margin:6px 0}
 .rec{color:var(--bd)}
+.th{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:18px 0 4px;padding-bottom:4px;border-bottom:1px solid var(--ac);color:var(--ac);font:600 .72rem system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase}.th{cursor:pointer}.th .car{color:var(--ac);font-size:.9rem}.th .say{margin:0;letter-spacing:0;text-transform:none}
 .chip{border-radius:99px;padding:6px 18px;font-size:.85rem}.chip.on{border-color:var(--ac);color:var(--ac);background:#131c14}
 .cue{text-align:left;width:100%;color:var(--mu);margin:2px 0 8px;font-size:.92rem}.cue .l{color:var(--hd);margin-bottom:2px}
 .ak{display:inline-block;border:1px solid var(--ln);border-radius:99px;padding:2px 12px;margin:0 6px 6px 0;font:.8rem system-ui,sans-serif;color:var(--hd)}.ak.no{border-color:var(--bd);color:var(--bd)}
@@ -51,7 +52,7 @@ select,input[type=text],input[type=search]{color:var(--tx);background:var(--sf);
 
 <section id="home">
  <div class="stats" id="stats"></div>
- <label class="drop" id="dt" for="ft"><strong>1 · Add Q&amp;A text files</strong><p>name the file by part + topic: 11.txt = part 1, topic 1 · lines like "Q: question" then "A: answer"</p></label>
+ <label class="drop" id="dt" for="ft"><strong>1 · Add Q&amp;A text files</strong><p>name the file by part + topic: 11.txt = part 1, topic 1 · first line "Topic 1: Work and Study" · then "Q: question" / "A: answer"</p></label>
  <input id="ft" type="file" accept=".txt,.md,.markdown,text/plain" multiple hidden>
  <label class="drop" id="da" for="fa"><strong>2 · Add audio files (optional)</strong><p>111.wav = part 1, topic 1, question 1 · 112.wav = question 2 · add "a" for the answer: 111a.wav · no audio? A built-in voice reads it</p></label>
  <input id="fa" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.opus" multiple hidden>
@@ -78,7 +79,7 @@ select,input[type=text],input[type=search]{color:var(--tx);background:var(--sf);
 
 <section id="list" hidden>
  <div class="top"><button id="lx">← Home</button><span id="lc"></span><span><button id="ea">Expand all</button></span></div>
- <div class="bar" id="ptabs" style="margin:8px 0"><button class="chip" data-pt="1">Part 1</button><button class="chip" data-pt="2">Part 2</button><button class="chip" data-pt="3">Part 3</button></div>
+ <div class="bar" id="ptabs" style="margin:8px 0;justify-content:center"><button class="chip" data-pt="1">Part 1</button><button class="chip" data-pt="2">Part 2</button><button class="chip" data-pt="3">Part 3</button></div>
  <div id="lbody"></div>
 </section>
 
@@ -125,12 +126,13 @@ function keyFor(kind,c){const m=kind+'|'+c.id;if(AK.has(m))return m;if(c.pt&&c.n
 /* ---------- text parser ---------- */
 //<parse>
 function parse(txt,file){
- const src=file.replace(/\.[^.]+$/,''),out=[],L=txt.split(/\r?\n/),fl=src.toLowerCase(),P=fl.match(/(?<![a-z])(?:part|p)[\s_-]*0*(\d+)/),T=fl.match(/(?<![a-z])(?:topic|t)[\s_-]*0*(\d+)/),D=fl.match(/^\s*(\d)(\d)(?:[^\d]|$)/),pt=P&&T?'p'+P[1]+'t'+T[1]:D?'p'+D[1]+'t'+D[2]:null;let sec='',sub='',cur=null;
+ const src=file.replace(/\.[^.]+$/,''),out=[],L=txt.split(/\r?\n/),fl=src.toLowerCase(),P=fl.match(/(?<![a-z])(?:part|p)[\s_-]*0*(\d+)/),T=fl.match(/(?<![a-z])(?:topic|t)[\s_-]*0*(\d+)/),D=fl.match(/^\s*(\d)(\d)(?:[^\d]|$)/),pn=P?P[1]:D?D[1]:null,tn=T?T[1]:D?D[2]:null;let tname='',sec='',sub='',cur=null;const ptf=()=>pn&&tn?'p'+pn+'t'+tn:null;
  const strip=s=>s.replace(/&#x20;/g,'').replace(/(?<!\*)\*(?!\*)/g,'').replace(/\*{3,}/g,'**').replace(/\s+/g,' ').trim(),uq=s=>s.replace(/^["\u201c]\s*/,'').replace(/\s*["\u201d]$/,'');
  const grp=()=>[sec,sub].filter(Boolean).join(' \u00b7 ');
- const push=()=>{if(cur&&cur.q&&cur.a)out.push({q:cur.q,a:cur.a.replace(/\*+/g,''),am:cur.a,type:cur.type,num:cur.num,group:cur.group,src,pt,cue:cur.cue&&cur.cue.length?cur.cue:undefined});cur=null};
+ const push=()=>{if(cur&&cur.q&&cur.a)out.push({q:cur.q,a:cur.a.replace(/\*+/g,''),am:cur.a,type:cur.type,num:cur.num,group:cur.group,src,pt:ptf(),tname:tname||undefined,cue:cur.cue&&cur.cue.length?cur.cue:undefined});cur=null};
  for(const raw of L){
   const isH=/^\s*#{1,6}\s/.test(raw),tr=strip(raw.replace(/^\s*#{1,6}\s*/,'')),t=tr.replace(/\*+/g,'');if(!t)continue;let m;
+  if(!cur&&(m=t.match(/^(?:part\s*(\d)\s*[,\u00b7\-\u2013]?\s*)?topic\s*0*(\d+)?\s*[:\-\u2013.]\s*(.+)$/i))){if(m[1]&&!pn)pn=m[1];if(m[2]&&!tn)tn=m[2];tname=m[3].trim();continue}
   if(m=t.match(/^(?:Question|Q)\s*\.?\s*(\d+)\s*[.:)\u2013-]\s*(.+)$/i)){push();cur={q:m[2].trim(),a:'',type:'Speaking',num:+m[1],group:grp()};continue}
   if(m=t.match(/^(\d+)\s*[.)]\s*(.+\?)$/)){push();cur={q:m[2].trim(),a:'',type:'Speaking',num:+m[1],group:grp()};continue}
   if(m=t.match(/^Examiner\s*:\s*(.+)$/i)){push();cur={q:m[1].trim(),a:'',type:'Dialogue',num:null,dlg:1,group:grp()};continue}
@@ -138,14 +140,14 @@ function parse(txt,file){
   if(m=t.match(/^Q\s*:\s*(.+)$/)){push();cur={q:m[1].trim(),a:'',type:'Speaking',num:null,group:grp(),lbl:1,cue:[]};continue}
   if(m=tr.match(/^(?:\*\*)?A\s*:(?:\*\*)?\s*(.*)$/)){if(cur&&!cur.dlg){cur.hasA=1;if(m[1].trim())cur.a+=(cur.a?' ':'')+uq(m[1].trim())}continue}
   if(/^\|/.test(t)){push();const c=t.split('|').map(x=>x.trim()).filter(Boolean);
-   if(c.length>=2&&!/^[-: ]+$/.test(c[0])&&!/^(expression|word|phrase|term)$/i.test(c[0]))out.push({q:c[0],a:c[1],type:'Vocab',num:null,group:grp(),src,pt});continue}
+   if(c.length>=2&&!/^[-: ]+$/.test(c[0])&&!/^(expression|word|phrase|term)$/i.test(c[0]))out.push({q:c[0],a:c[1],type:'Vocab',num:null,group:grp(),src,pt:ptf(),tname:tname||undefined});continue}
   if(isH){push();const h=t.replace(/^\d+\.\s*/,'');if(/^\s*#{1,2}\s/.test(raw)){sec=h;sub=''}else sub=h;continue}
   if(/^\s*\*\*[^*]+\*\*\s*$/.test(raw)&&t.length<80&&!/[.?!]$/.test(t)&&!(cur&&cur.lbl&&!cur.hasA)){push();sub=t;continue}
   if(cur&&!cur.dlg){if(cur.lbl&&!cur.hasA)cur.cue.push(t.replace(/^[-•·]\s*/,''));else cur.a+=(cur.a?' ':'')+uq(tr)}
  }
  push();
  let nn=Math.max(0,...out.map(c=>c.num||0));out.forEach(c=>{if(c.type==='Speaking'&&c.num==null)c.num=++nn});
- out.forEach(c=>c.id=c.type+'|'+c.q.toLowerCase());
+ out.forEach(c=>c.id=c.type+'|'+(c.pt||c.src)+'|'+c.q.toLowerCase());
  return out;
 }
 //</parse>
@@ -154,6 +156,12 @@ function parse(txt,file){
 const due=c=>!prog[c.id]||prog[c.id].due<=Date.now(),mast=c=>prog[c.id]&&prog[c.id].box>=4;
 function rate(c,ok){const p=prog[c.id]||(prog[c.id]={box:0,due:0,n:0});p.n++;p.box=ok?Math.min(5,p.box+1):0;p.due=Date.now()+IV[p.box];LS.s('sp_prog',prog);
  const d=day(0);if(st.last!==d){st.streak=st.last===day(-1)?st.streak+1:1;st.last=d;st.today=0}st.today++;LS.s('sp_st',st)}
+const REN={};
+function migrate(){let ch=0;for(const [k,c] of Object.entries(lib)){const nid=c.type+'|'+(c.pt||c.src)+'|'+c.q.toLowerCase();if(k===nid&&c.id===nid)continue;ch=1;if(k!==nid){delete lib[k];if(prog[k]){if(!prog[nid])prog[nid]=prog[k];delete prog[k]}REN[k]=nid}if(!lib[nid]){c.id=nid;lib[nid]=c}}if(ch){LS.s('sp_lib',lib);LS.s('sp_prog',prog)}}
+function relink(){const nm={},fam=p=>p===1?'1':'23',pm=c=>c.pt&&c.pt.match(/^p(\d+)t(\d+)$/);
+ Object.values(lib).forEach(c=>{const m=pm(c);if(m&&c.tname){const k=fam(+m[1])+'-'+m[2];if(!nm[k])nm[k]=c.tname}});
+ Object.values(lib).forEach(c=>{const m=pm(c);if(!m)return;const p=+m[1],n=nm[fam(p)+'-'+m[2]];c.tl='Topic '+m[2]+(n?': '+n:'');c.group=(p===1?'Part 1':'Parts 2 + 3')+' \u00b7 '+c.tl});LS.s('sp_lib',lib)}
+migrate();relink();
 function pool(){return Object.values(lib).filter(c=>(!$('#dk').value||c.type===$('#dk').value)&&(!$('#top').value||c.group===$('#top').value)&&(!$('#src').value||c.src===$('#src').value))}
 
 /* ---------- audio playback ---------- */
@@ -201,21 +209,28 @@ $('#shuf').checked=SET.shuf!==false;$('#due').checked=!!SET.due;$('#aud').checke
 $('#home').addEventListener('change',e=>{save();if(e.target.matches('select'))home()});
 
 /* ---------- importing ---------- */
-async function addText(fs){let add=0,upd=0;for(const f of fs){for(const c of parse(await f.text(),f.name)){if(lib[c.id]){Object.assign(lib[c.id],c);upd++}else{lib[c.id]=c;add++}}}
- LS.s('sp_lib',lib);$('#msg').textContent=add||upd?`Added ${add} cards${upd?`, updated ${upd}`:''}.`:'No Q&A pairs found. Check the file uses lines like "Q1. question" followed by the answer.';home()}
-async function addAudio(fs){let n=0;const bad=[],got=[];for(const f of fs){const k=akey(f.name);if(!k){bad.push(f.name);continue}try{await idb('put',f.type?f:new Blob([f],{type:({wav:'audio/wav',mp3:'audio/mpeg',m4a:'audio/mp4',ogg:'audio/ogg',aac:'audio/aac',opus:'audio/ogg'})[f.name.split('.').pop().toLowerCase()]||''}),k);AK.add(k);n++;got.push(k)}catch(e){bad.push(f.name)}}
- const lk=k=>{const m=k.match(/^[qa](p\d+t\d+)n(\d+)$/),c=Object.values(lib).find(x=>m?x.pt===m[1]&&x.num===+m[2]:x.num===+k.slice(1));return k+' → '+(c?'"'+c.q.slice(0,28)+'…"':'no matching card yet (use Audio manager)')};
- $('#msg').textContent=''+(bad.length?`Could not read:${bad.slice(0,4).join(', ')}${bad.length>4?'…':''}. Use 111.wav (question) or 111a.wav (answer).`:'');home()}
-$('#ft').onchange=e=>{addText([...e.target.files]);e.target.value=''};$('#fa').onchange=e=>{addAudio([...e.target.files]);e.target.value=''};
-[['#dt',addText],['#da',addAudio]].forEach(([s,fn])=>{const z=$(s);['dragenter','dragover'].forEach(v=>z.addEventListener(v,e=>{e.preventDefault();z.classList.add('ov')}));['dragleave','drop'].forEach(v=>z.addEventListener(v,e=>{e.preventDefault();z.classList.remove('ov')}));z.addEventListener('drop',e=>fn([...e.dataTransfer.files]))});
-idb('getAllKeys').then(k=>{AK=new Set(k);home()}).catch(()=>{});
+const AEXT=/\.(mp3|wav|m4a|ogg|aac|opus|flac|webm|weba)$/i,TEXT=/\.(txt|md|markdown)$/i,MT={wav:'audio/wav',mp3:'audio/mpeg',m4a:'audio/mp4',ogg:'audio/ogg',aac:'audio/aac',opus:'audio/ogg',flac:'audio/flac'};
+async function addText(fs){let add=0,upd=0;const bad=[];
+ for(const f of fs){const tx=await f.text(),h=tx.slice(0,3000);if(/\u0000/.test(h)||(h.match(/�/g)||[]).length>5){bad.push(f.name);continue}
+  for(const c of parse(tx,f.name)){if(lib[c.id]){const o={...c};if(!o.tname)delete o.tname;Object.assign(lib[c.id],o);upd++}else{lib[c.id]=c;add++}}}
+ relink();
+ return(add||upd?`Added ${add} cards${upd?`, updated ${upd}`:''}.`:bad.length?'':'No Q&A pairs found. Check the file uses lines like "Q: question" then "A: answer".')+(bad.length?` Skipped (not readable as text): ${bad.join(', ')}.`:'')}
+async function addAudio(fs){let n=0;const bad=[];
+ for(const f of fs){const k=akey(f.name);if(!k){bad.push(f.name);continue}try{await idb('put',f.type?f:new Blob([f],{type:MT[f.name.split('.').pop().toLowerCase()]||''}),k);AK.add(k);n++}catch(e){bad.push(f.name)}}
+ return bad.length?`Could not read: ${bad.slice(0,4).join(', ')}${bad.length>4?'…':''}. Use 111.wav (question) or 111a.wav (answer).`:''}
+async function route(fs){const t=[],a=[],x=[];for(const f of fs){if(AEXT.test(f.name)||/^audio\//.test(f.type))a.push(f);else if(TEXT.test(f.name)||/^text\//.test(f.type))t.push(f);else x.push(f.name)}
+ const m=[];if(t.length)m.push(await addText(t));if(a.length)m.push(await addAudio(a));if(x.length)m.push('Skipped (not a text or audio file): '+x.slice(0,4).join(', '));
+ $('#msg').textContent=m.filter(Boolean).join(' ');home()}
+$('#ft').onchange=$('#fa').onchange=e=>{route([...e.target.files]);e.target.value=''};
+['#dt','#da'].forEach(s=>{const z=$(s);['dragenter','dragover'].forEach(v=>z.addEventListener(v,e=>{e.preventDefault();z.classList.add('ov')}));['dragleave','drop'].forEach(v=>z.addEventListener(v,e=>{e.preventDefault();z.classList.remove('ov')}));z.addEventListener('drop',e=>route([...e.dataTransfer.files]))});
+idb('getAllKeys').then(async k=>{AK=new Set(k);for(const key of k){const i=typeof key==='string'?key.indexOf('|'):-1;if(i>0){const nw=REN[key.slice(i+1)];if(nw){try{const nk=key.slice(0,i)+'|'+nw,bl=await idb('get',key);await idb('put',bl,nk);await idb('delete',key);AK.delete(key);AK.add(nk)}catch(e){}}}}home()}).catch(()=>{});
 
 /* ---------- shared UI bits ---------- */
 const hl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*\*/g,''),ans=c=>hl(c.am||c.a);
 const partOf=c=>c.pt?+c.pt[1]:(c.cue&&c.cue.length?2:1),qtext=c=>c.q+(c.cue&&c.cue.length?'. '+c.cue.join('. '):'');
 const cueh=c=>c.cue&&c.cue.length?'<div class="cue">'+c.cue.map(l=>/^you should say/i.test(l)?`<div class="l">${esc(l)}</div>`:`<div>• ${esc(l)}</div>`).join('')+'</div>':'';
 let LP=SET.lp||1;
-const hdr=c=>`<span class="tag">${c.num!=null?(c.pt?c.pt.toUpperCase()+' · ':'')+'Q'+c.num:esc(c.type)}</span><span class="topic">${esc((c.group||c.src).slice(0,40))}</span>`;
+const hdr=c=>`<span class="tag">${c.num!=null?(c.pt?c.pt.toUpperCase()+' · ':'')+'Q'+c.num:esc(c.type)}</span><span class="topic">${esc((c.tl||c.group||c.src).slice(0,40))}</span>`;
 const pb=(k,l)=>`<button class="say" data-p="${k}">🔊 ${l}</button>`;
 const full=c=>`<div class="word sm">${esc(c.q)}</div>${cueh(c)}${pb('q','Question')}<div class="sec"><div class="l">Answer</div>${ans(c)}</div>${pb('a','Answer')}`;
 const setPh=t=>{const e=$('#ph');if(e)e.textContent=t};
@@ -285,14 +300,23 @@ function endMock(){const n=Math.min(S.rec.length,S.deck.length);const html=S.dec
  endGeneric('Mock complete',n+' question'+(n===1?'':'s')+' answered. Compare yourself with the model.',html)}
 
 /* ---------- Q&A list ---------- */
-function showList(){const pl=pool(),p=pl.filter(c=>partOf(c)===LP);document.querySelectorAll('#ptabs [data-pt]').forEach(b=>{const n=+b.dataset.pt;b.className='chip'+(n===LP?' on':'');b.textContent='Part '+n+' · '+pl.filter(c=>partOf(c)===n).length});
+let OPEN=LS.g('sp_open',{});
+function showList(){const all=Object.values(lib),pl=pool(),tn=c=>{const m=c.pt&&c.pt.match(/t(\d+)$/);return m?+m[1]:0},p=pl.filter(c=>partOf(c)===LP).sort((a,b)=>tn(a)-tn(b)||(a.pt&&b.pt?(a.num??1e6)-(b.num??1e6):0));
+ document.querySelectorAll('#ptabs [data-pt]').forEach(b=>{const n=+b.dataset.pt;b.className='chip'+(n===LP?' on':'');b.textContent='Part '+n+' · '+pl.filter(c=>partOf(c)===n).length});
  $('#lc').textContent=p.length+' cards';
- $('#lbody').innerHTML=p.slice(0,500).map(c=>`<div class="qa" data-id="${esc(c.id)}"><div class="qh"><button class="say" data-p="q">🔊</button><div class="qt">${c.num!=null?'<span style="color:var(--mu);font:.75rem system-ui">Q'+c.num+'</span> ':''}${esc(c.q)}</div><span class="car">▾</span></div><div class="an" hidden>${cueh(c)}<div class="at">${ans(c)}</div>${pb('a','Answer')}</div></div>`).join('')||'<div class="msg">No cards.</div>'}
+ const groups=[];p.forEach(c=>{const k=c.tl||'';let g=groups[groups.length-1];if(!g||g.k!==k){g={k,t:tn(c),items:[]};groups.push(g)}g.items.push(c)});
+ const lone=groups.filter(g=>g.k).length<2,isOpen=g=>!g.k||(OPEN[LP+'|'+g.k]??lone);
+ const row=c=>`<div class="qa" data-id="${esc(c.id)}"><div class="qh"><button class="say" data-p="q">🔊</button><div class="qt">${c.num!=null?'<span style="color:var(--mu);font:.75rem system-ui">Q'+c.num+'</span> ':''}${esc(c.q)}</div><span class="car">▾</span></div><div class="an" hidden>${cueh(c)}<div class="at">${ans(c)}</div>${pb('a','Answer')}</div></div>`;
+ $('#lbody').innerHTML=groups.map(g=>{if(!g.k)return g.items.map(row).join('');const o=isOpen(g),oth=LP===2?3:LP===3?2:0,n=oth?all.filter(x=>x.pt&&partOf(x)===oth&&tn(x)===g.t).length:0;
+  return`<div class="th" data-topic="${g.t}" data-k="${esc(g.k)}"><span class="car">${o?'▾':'▸'}</span><span style="flex:1">${esc(g.k)} · ${g.items.length}</span>${n?`<button class="say" data-jump="${oth}" data-t="${g.t}" data-k="${esc(g.k)}">Part ${oth} ↔ ${n}</button>`:''}</div><div class="tb"${o?'':' hidden'}>${g.items.map(row).join('')}</div>`}).join('')||'<div class="msg">No cards.</div>';
+ const hs=groups.filter(g=>g.k);$('#ea').textContent=hs.length&&hs.every(isOpen)?'Collapse all':'Expand all'}
 $('#ptabs').onclick=e=>{const b=e.target.closest('[data-pt]');if(b){LP=+b.dataset.pt;save();showList()}};
-$('#ea').onclick=()=>{const hs=[...document.querySelectorAll('#lbody .an')],open=hs.some(x=>x.hidden);hs.forEach(x=>x.hidden=!open);$('#ea').textContent=open?'Collapse all':'Expand all'};
+$('#ea').onclick=()=>{const ths=[...document.querySelectorAll('#lbody .th')],open=ths.some(x=>x.nextElementSibling.hidden);ths.forEach(x=>{OPEN[LP+'|'+x.dataset.k]=open});LS.s('sp_open',OPEN);showList()};
 
 /* ---------- global events ---------- */
 document.addEventListener('click',e=>{
+ const jp=e.target.closest('[data-jump]');if(jp){LP=+jp.dataset.jump;OPEN[LP+'|'+jp.dataset.k]=true;LS.s('sp_open',OPEN);save();showList();const el=document.querySelector('#lbody [data-topic="'+jp.dataset.t+'"]');if(el)el.scrollIntoView();return}
+ const thh=e.target.closest('.th');if(thh&&!e.target.closest('button')){const bd=thh.nextElementSibling;bd.hidden=!bd.hidden;OPEN[LP+'|'+thh.dataset.k]=!bd.hidden;LS.s('sp_open',OPEN);thh.querySelector('.car').textContent=bd.hidden?'▸':'▾';return}
  const b=e.target.closest('[data-p]');
  if(b){const h=b.closest('[data-id]'),c=h?lib[h.dataset.id]:S&&S.deck[S.i];if(!c)return;if(PLAYING&&PLAYING.key===b.dataset.p+'|'+c.id){stopAudio();return}play(b.dataset.p,c);return}
  const sn=e.target.closest('[data-sn]');if(sn){const c=S.deck[S.i],key='s'+sn.dataset.sn+'|'+c.id;if(PLAYING&&PLAYING.key===key){stopAudio();return}stopAudio();const my=PT;setPlaying(key,my);tts(S.sn[sn.dataset.sn].replace(/\*+/g,''),()=>clearPlaying(my));return}
