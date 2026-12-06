@@ -46,7 +46,7 @@ textarea{width:100%;min-height:90px;margin-top:10px;font-family:Georgia,serif;fo
 ::selection{background:#31432e;color:#eef1ec}
 @media(max-width:480px){main{padding:28px 16px 44px}}
 </style></head><body><main>
-<h1>Card Practice <small style="font-size:.6rem;color:var(--mu);font-weight:400">v15</small></h1>
+<h1>Card Practice <small style="font-size:.6rem;color:var(--mu);font-weight:400">v16</small></h1>
 <section id="home">
  <div class="stats" id="stats"></div>
  <label class="drop" id="drop" for="file"><strong>Add card sheets</strong><p>Choose one or several HTML files, or drag them here. They are saved on this device.</p></label>
@@ -133,7 +133,7 @@ async function cdn(sec,id){for(let k=sec;k>0&&!dead(id);k--){const e=$('#cd');if
 async function runAT(id){
  while(!dead(id)&&S.i<S.deck.length){
   const c=S.deck[S.i],gap=Number($('#gap').value)||5;
-  render();await sp(c.word);if(dead(id))return;await cdn(gap,id);if(dead(id))return;
+  render();ms(c.word);await sp(c.word);if(dead(id))return;await cdn(gap,id);if(dead(id))return;
   $('#body').innerHTML=`<span class="tag">${esc(c.tag)}</span><span class="topic">${esc(c.topic)}</span>`+rv(c);$('#body .word').insertAdjacentHTML('beforeend','<span class="cd" id="cd"></span>');
   await sp(c.word);if(dead(id))return;await sp(plain(c.def.replace(/<br>/g,'. ')));if(dead(id))return;
   if($('#rx1').checked){await sp(plain(c.ex));if(dead(id))return}
@@ -142,14 +142,21 @@ async function runAT(id){
  }
  if(!dead(id))endAuto();
 }
+let ka=null;
+function wavUrl(){const n=8000,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);for(let i=0;i<n;i++)v.setUint8(44+i,128);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+function setMS(){const m=navigator.mediaSession;if(!m||setMS.d)return;setMS.d=1;const h=(a,f)=>{try{m.setActionHandler(a,f)}catch(e){}};h('play',()=>{if(AT&&!AT.run)tgl()});h('pause',()=>{if(AT&&AT.run)tgl()});h('nexttrack',()=>go(1));h('previoustrack',()=>go(-1))}
+function ms(t){try{const m=navigator.mediaSession;if(m){m.metadata=new MediaMetadata({title:t,artist:'Card Practice',album:'Auto-teacher'});m.playbackState=AT&&AT.run?'playing':'paused'}}catch(e){}}
+function keep(on){try{if(on){if(!ka){ka=new Audio(wavUrl());ka.loop=true}ka.play().catch(()=>{});setMS()}else if(ka)ka.pause()}catch(e){}}
+function tgl(){if(!AT)return;if(AT.run){AT.run=false;AT.id++;try{speechSynthesis.cancel()}catch(e){}$('#pz').textContent='Play';if(ka)ka.pause();ms(S.deck[S.i].word)}else{AT.run=true;$('#pz').textContent='Pause';keep(true);ms(S.deck[S.i].word);runAT(++AT.id)}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AT&&AT.run){try{speechSynthesis.resume()}catch(e){}}});
 function beginAT(){AT={id:1,run:true};const a=$('#act');a.className='act';a.style.cssText='grid-template-columns:repeat(3,1fr)';
  a.innerHTML='<button id="bk">\u2190 Back</button><button id="pz">Pause</button><button id="sk">Next \u2192</button><div class="tks"><label class="tk"><input type="checkbox" id="rx1"> Example</label><label class="tk"><input type="checkbox" id="rx2"> Use it</label></div>';$('#rx1').checked=!!SET.rex;$('#rx2').checked=!!SET.ruse;
  $('#bk').onclick=()=>go(-1);$('#sk').onclick=()=>go(1);
- $('#pz').onclick=()=>{if(!AT)return;if(AT.run){AT.run=false;AT.id++;try{speechSynthesis.cancel()}catch(e){}$('#pz').textContent='Play'}else{AT.run=true;$('#pz').textContent='Pause';runAT(++AT.id)}};
+ $('#pz').onclick=tgl;
  try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
- runAT(1)}
+ keep(true);runAT(1)}
 function go(d){if(!AT)return;AT.id++;try{speechSynthesis.cancel()}catch(e){}S.i=Math.max(0,S.i+d);if(S.i>=S.deck.length)return endAuto();if(AT.run)runAT(AT.id);else render()}
-function stopAT(){if(AT)AT.id++;AT=null;try{speechSynthesis.cancel()}catch(e){}$('#act').style.cssText='';$('#act').className='act'}
+function stopAT(){if(AT)AT.id++;AT=null;keep(false);try{speechSynthesis.cancel()}catch(e){}$('#act').style.cssText='';$('#act').className='act'}
 function endAuto(){stopAT();$('#fin').textContent='Round complete';$('#fsub').textContent=S.deck.length+' cards read aloud.';$('#miss').innerHTML='';$('#redo').disabled=false;$('#redo').textContent='Run again';$('#redo').onclick=()=>start('auto',S.deck);show('done')}
 function show(id){['home','sess','done'].forEach(x=>$('#'+x).hidden=x!==id);if(id==='home')home()}
 const sh=a=>{for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
