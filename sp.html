@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Speaking Practice</title>
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark">
@@ -47,6 +47,14 @@ select,input[type=text],input[type=search]{color:var(--tx);background:var(--sf);
 .ak{display:inline-block;border:1px solid var(--ln);border-radius:99px;padding:2px 12px;margin:0 6px 6px 0;font:.8rem system-ui,sans-serif;color:var(--hd)}.ak.no{border-color:var(--bd);color:var(--bd)}
 .card b,.an b,.rv b{color:var(--ac);font-weight:600}
 #sq{width:100%;margin:8px 0 6px}
+html,body{overflow-x:hidden;max-width:100%}html{touch-action:manipulation}
+main{overflow-wrap:break-word}.qt,.th span,.word,.defbig,.sec{min-width:0}
+.r2 label{min-width:0;max-width:100%}.r2 select{min-width:0;max-width:100%;text-overflow:ellipsis}
+@media(max-width:600px){
+ select,input[type=text],input[type=search],textarea{font-size:16px}
+ .r2 label:has(select){flex:1 1 100%}.r2 label select{flex:1;min-width:0;width:100%}
+ .modes{grid-template-columns:1fr}
+}
 </style></head><body><main>
 <h1>Speaking Practice <small>IELTS Academic</small></h1>
 
@@ -102,6 +110,7 @@ select,input[type=text],input[type=search]{color:var(--tx);background:var(--sf);
 </section>
 </main>
 <script>
+['gesturestart','gesturechange','gestureend'].forEach(v=>document.addEventListener(v,e=>e.preventDefault()));
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 const LS={g(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let SET=LS.g('sp_set',{}),lib=LS.g('sp_lib',{}),prog=LS.g('sp_prog',{}),st=LS.g('sp_st',{streak:0,last:'',today:0}),S=null,AT=null,clr=false,AK=new Set(),RATE=1,SK=false,END=false,PT=0,cur=null;
