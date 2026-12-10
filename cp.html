@@ -46,7 +46,7 @@ textarea{width:100%;min-height:90px;margin-top:10px;font-family:Georgia,serif;fo
 ::selection{background:#31432e;color:#eef1ec}
 @media(max-width:480px){main{padding:28px 16px 44px}}
 </style></head><body><main>
-<h1>Card Practice <small style="font-size:.6rem;color:var(--mu);font-weight:400">v16</small></h1>
+<h1>Card Practice <small style="font-size:.6rem;color:var(--mu);font-weight:400">v17</small></h1>
 <section id="home">
  <div class="stats" id="stats"></div>
  <label class="drop" id="drop" for="file"><strong>Add card sheets</strong><p>Choose one or several HTML files, or drag them here. They are saved on this device.</p></label>
@@ -115,7 +115,7 @@ function home(){
  const sk=st.last===day(0)||st.last===day(-1)?st.streak:0;
  $('#stats').innerHTML=has?`<span>🔥 <b>${sk}</b> day streak</span><span><b>${st.last===day(0)?st.today:0}</b> answers today</span><span><b>${all.filter(due).length}</b> due now</span><span><b>${all.filter(mast).length}</b>/${all.length} mastered</span>`:'';
  if(!has)return;
- const opts=(id,vals,lab)=>{const v=$(id).options.length>1?$(id).value:(SET[id.slice(1)]||'');$(id).innerHTML=`<option value="">${lab}</option>`+[...new Set(vals)].sort().map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')};
+ const opts=(id,vals,lab)=>{const v=$(id).options.length>1?$(id).value:(SET[id.slice(1)]||'');$(id).innerHTML=`<option value="">${lab}</option>`+[...new Set(vals)].sort(new Intl.Collator(undefined,{numeric:true,sensitivity:'base'}).compare).map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')};
  opts('#dk',all.map(c=>c.type),'All decks');opts('#top',all.map(c=>c.topic).filter(Boolean),'All topics');opts('#src',all.map(c=>c.src),'All sources');
  $('#lv').innerHTML=['B1','B2','C1','C2'].filter(l=>all.some(c=>c.lvl===l)).map(l=>`<button class="chip${lv.has(l)?' on':''}" data-l="${l}">${l}</button>`).join('');
  const p=pool();$('#cnt').textContent=`${p.length} cards match · ${p.filter(due).length} due now`;
