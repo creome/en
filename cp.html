@@ -46,13 +46,12 @@ textarea{width:100%;min-height:90px;margin-top:10px;font-family:Georgia,serif;fo
 ::selection{background:#31432e;color:#eef1ec}
 @media(max-width:480px){main{padding:28px 16px 44px}}
 </style></head><body><main>
-<h1>Card Practice <small style="font-size:.6rem;color:var(--mu);font-weight:400">v17</small></h1>
+<h1>Card Practice <small style="font-size:.6rem;color:var(--mu);font-weight:400">v19</small></h1>
 <section id="home">
  <div class="stats" id="stats"></div>
  <label class="drop" id="drop" for="file"><strong>Add card sheets</strong><p>Choose one or several HTML files, or drag them here. They are saved on this device.</p></label>
  <input id="file" type="file" accept=".html,.htm,text/html" multiple hidden>
  <div class="msg" id="msg"></div>
- <div class="bar"><button id="exp">Export backup</button><button onclick="document.getElementById('imp').click()">Import backup</button><input id="imp" type="file" accept=".json,application/json" hidden></div>
  <div id="lib" hidden>
   <div class="box">
    <div class="lbl">Level (none selected = all)</div><div class="bar" id="lv"></div>
@@ -72,6 +71,7 @@ textarea{width:100%;min-height:90px;margin-top:10px;font-family:Georgia,serif;fo
   <div class="box"><div class="lbl">Mastered by source</div><div id="bysrc"></div></div>
   <button id="clear">Clear library and progress</button>
  </div>
+ <div class="bar" style="margin-top:14px"><button id="exp">Export backup</button><button onclick="document.getElementById('imp').click()">Import backup</button><input id="imp" type="file" accept=".json,application/json" hidden></div>
 </section>
 <section id="sess" hidden>
  <div class="top"><button id="exit">← Home</button><span id="pc"></span><span id="ps"></span></div>
@@ -116,11 +116,11 @@ function home(){
  $('#stats').innerHTML=has?`<span>🔥 <b>${sk}</b> day streak</span><span><b>${st.last===day(0)?st.today:0}</b> answers today</span><span><b>${all.filter(due).length}</b> due now</span><span><b>${all.filter(mast).length}</b>/${all.length} mastered</span>`:'';
  if(!has)return;
  const opts=(id,vals,lab)=>{const v=$(id).options.length>1?$(id).value:(SET[id.slice(1)]||'');$(id).innerHTML=`<option value="">${lab}</option>`+[...new Set(vals)].sort(new Intl.Collator(undefined,{numeric:true,sensitivity:'base'}).compare).map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')};
- opts('#dk',all.map(c=>c.type),'All decks');opts('#top',all.map(c=>c.topic).filter(Boolean),'All topics');opts('#src',all.map(c=>c.src),'All sources');
+ opts('#dk',all.map(c=>c.type),'All decks');opts('#top',all.map(c=>c.topic).filter(Boolean),'All topics');const tv=$('#top').value,sub=tv?all.filter(c=>c.topic===tv):all;opts('#src',sub.map(c=>c.src),'All sources');
  $('#lv').innerHTML=['B1','B2','C1','C2'].filter(l=>all.some(c=>c.lvl===l)).map(l=>`<button class="chip${lv.has(l)?' on':''}" data-l="${l}">${l}</button>`).join('');
  const p=pool();$('#cnt').textContent=`${p.length} cards match · ${p.filter(due).length} due now`;
- const g={};all.forEach(c=>{(g[c.src]=g[c.src]||[0,0])[1]++;if(mast(c))g[c.src][0]++});
- $('#bysrc').innerHTML=Object.entries(g).map(([k,v])=>`<div class="src"><span>${esc(k)}</span><div class="trk"><div class="fl" style="width:${v[0]/v[1]*100}%"></div></div><span>${v[0]}/${v[1]}</span></div>`).join('');
+ const g={};sub.forEach(c=>{(g[c.src]=g[c.src]||[0,0])[1]++;if(mast(c))g[c.src][0]++});
+ $('#bysrc').innerHTML=Object.entries(g).sort((a,b)=>a[0].localeCompare(b[0],undefined,{numeric:true})).map(([k,v])=>`<div class="src"><span>${esc(k)}</span><div class="trk"><div class="fl" style="width:${v[0]/v[1]*100}%"></div></div><span>${v[0]}/${v[1]}</span></div>`).join('');
  $('#wm').hidden=!SAMPLE;
 }
 function save(){SET={top:$('#top').value,src:$('#src').value,dk:$('#dk').value,n:$('#n').value,gap:$('#gap').value,shuf:$('#shuf').checked,due:$('#due').checked,rev:$('#rev').checked,rex:$('#rx1')?$('#rx1').checked:SET.rex,ruse:$('#rx2')?$('#rx2').checked:SET.ruse,lv:[...lv]};LS.s('cp_set',SET)}
