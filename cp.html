@@ -15,7 +15,8 @@ main{max-width:660px;margin:auto;padding:14px 18px 40px}[hidden]{display:none!im
 h1{font-size:1.4rem;font-weight:400;line-height:1.2;letter-spacing:-.02em;color:var(--hd);margin:0 0 10px}
 button{cursor:pointer;color:var(--tx);background:transparent;border:1px solid var(--ln);border-radius:8px;padding:10px 16px;font-size:.88rem}button:hover{border-color:var(--ac)}
 button.p{background:var(--ac);color:var(--at);border-color:var(--ac)}button:disabled{opacity:.4;cursor:default}
-select,input[type=text],textarea{color:var(--tx);background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:9px 11px;font-size:.9rem}
+input[type=search]{-webkit-appearance:none;appearance:none}
+select,input[type=text],input[type=search],textarea{color:var(--tx);background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:9px 11px;font-size:.9rem}
 :focus-visible{outline:2px solid var(--ac);outline-offset:3px}
 .box{border:1px solid var(--ln);border-radius:10px;padding:18px;margin-bottom:16px}
 .stats{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:.8rem;color:var(--mu);margin-bottom:22px}.stats b{font:400 1.1rem Georgia,serif;color:var(--hd);margin-right:3px}
@@ -47,7 +48,7 @@ textarea{width:100%;min-height:90px;margin-top:10px;font-family:Georgia,serif;fo
 ::selection{background:#31432e;color:#eef1ec}
 @media(max-width:480px){main{padding:28px 16px 44px}}
 </style></head><body><main>
-<h1>Card Practice <small style="font-size:.6rem;color:var(--mu);font-weight:400">v20</small></h1>
+<h1>Card Practice <small style="font-size:.6rem;color:var(--mu);font-weight:400">v21</small></h1>
 <section id="home">
  <div class="stats" id="stats"></div>
  <label class="drop" id="drop" for="file"><strong>Add card sheets</strong><p>Choose one or several HTML files, or drag them here. They are saved on this device.</p></label>
@@ -77,7 +78,7 @@ textarea{width:100%;min-height:90px;margin-top:10px;font-family:Georgia,serif;fo
 </section>
 <section id="dict" hidden>
  <div class="top"><button id="dx">← Home</button><span>Dictionary</span><span></span></div>
- <input type="text" id="dq" placeholder="Search a word or phrase" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:100%;margin:8px 0 12px">
+ <input type="search" id="dq" name="dict-q" enterkeyhint="search" placeholder="Search a word or phrase" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="width:100%;margin:8px 0 12px">
  <div id="dr"></div>
 </section>
 <section id="sess" hidden>
@@ -185,7 +186,7 @@ function speak(t,n,cb){n=n||0;
 try{speechSynthesis.getVoices()}catch(e){}
 const say=w=>`<button class="say" data-say="${esc(w)}">🔊 Listen</button>`;
 const rv=c=>`<div class="word sm">${esc(c.word)}</div><div class="meta">${esc(c.meta)}</div>${say(c.word)}<div class="sec def"><div class="l">Meaning</div>${c.def}</div><div class="sec"><div class="l">Example</div>${c.ex}</div>${c.use?`<div class="sec"><div class="l">Use it</div>${c.use}</div>`:''}`;
-const inp=ph=>`<div class="ans"><input type="text" id="in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${ph}"><button class="p" id="chk">Check</button></div><div id="fb" style="width:100%"></div>`;
+const inp=ph=>`<div class="ans"><input type="search" id="in" name="ans-x" enterkeyhint="done" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${ph}"><button class="p" id="chk">Check</button></div><div id="fb" style="width:100%"></div>`;
 function render(){
  const c=S.deck[S.i],m=S.mode;S.flip=false;S.chk=false;
  $('#pc').textContent=`${S.i+1} / ${S.deck.length}`;$('#ps').textContent=S.res.filter(x=>x===true).length+' correct';$('#fill').style.width=S.i/S.deck.length*100+'%';
