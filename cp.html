@@ -43,10 +43,11 @@ textarea{width:100%;min-height:90px;margin-top:10px;font-family:Georgia,serif;fo
 .cd{font:600 .8rem system-ui,sans-serif;color:var(--ac);margin-left:10px;vertical-align:middle;letter-spacing:0}
 .act .tk{display:flex;align-items:center;gap:6px;font:.8rem system-ui,sans-serif;color:var(--mu);border:1px solid var(--ln);border-radius:8px;padding:12px 12px;cursor:pointer}
 .act .tks{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px}.act .tk{justify-content:center}
+.dr{border-bottom:1px solid var(--ln);padding:14px 2px}.dw{font-size:1.25rem;color:var(--hd)}.m{color:var(--mu);font:italic .85rem Georgia,serif}.dr .sec{margin-top:10px}
 ::selection{background:#31432e;color:#eef1ec}
 @media(max-width:480px){main{padding:28px 16px 44px}}
 </style></head><body><main>
-<h1>Card Practice <small style="font-size:.6rem;color:var(--mu);font-weight:400">v19</small></h1>
+<h1>Card Practice <small style="font-size:.6rem;color:var(--mu);font-weight:400">v20</small></h1>
 <section id="home">
  <div class="stats" id="stats"></div>
  <label class="drop" id="drop" for="file"><strong>Add card sheets</strong><p>Choose one or several HTML files, or drag them here. They are saved on this device.</p></label>
@@ -66,12 +67,18 @@ textarea{width:100%;min-height:90px;margin-top:10px;font-family:Georgia,serif;fo
    <button data-m="type">Type it<small>Read the meaning, type the word</small></button>
    <button data-m="quiz">Quiz<small>Pick the right word of four</small></button>
    <button data-m="story">Tell the story<small>Cue cards and Part 3, in order</small></button>
+   <button data-m="dict">Dictionary<small>Search any word or phrase</small></button>
    <button data-m="write" id="wm" hidden>Write a sentence<small>Get feedback from Claude</small></button>
   </div>
   <div class="box"><div class="lbl">Mastered by source</div><div id="bysrc"></div></div>
   <button id="clear">Clear library and progress</button>
  </div>
  <div class="bar" style="margin-top:14px"><button id="exp">Export backup</button><button onclick="document.getElementById('imp').click()">Import backup</button><input id="imp" type="file" accept=".json,application/json" hidden></div>
+</section>
+<section id="dict" hidden>
+ <div class="top"><button id="dx">← Home</button><span>Dictionary</span><span></span></div>
+ <input type="text" id="dq" placeholder="Search a word or phrase" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:100%;margin:8px 0 12px">
+ <div id="dr"></div>
 </section>
 <section id="sess" hidden>
  <div class="top"><button id="exit">← Home</button><span id="pc"></span><span id="ps"></span></div>
@@ -158,9 +165,10 @@ function beginAT(){AT={id:1,run:true};const a=$('#act');a.className='act';a.styl
 function go(d){if(!AT)return;AT.id++;try{speechSynthesis.cancel()}catch(e){}S.i=Math.max(0,S.i+d);if(S.i>=S.deck.length)return endAuto();if(AT.run)runAT(AT.id);else render()}
 function stopAT(){if(AT)AT.id++;AT=null;keep(false);try{speechSynthesis.cancel()}catch(e){}$('#act').style.cssText='';$('#act').className='act'}
 function endAuto(){stopAT();$('#fin').textContent='Round complete';$('#fsub').textContent=S.deck.length+' cards read aloud.';$('#miss').innerHTML='';$('#redo').disabled=false;$('#redo').textContent='Run again';$('#redo').onclick=()=>start('auto',S.deck);show('done')}
-function show(id){['home','sess','done'].forEach(x=>$('#'+x).hidden=x!==id);if(id==='home')home()}
+function show(id){['home','dict','sess','done'].forEach(x=>$('#'+x).hidden=x!==id);if(id==='home')home()}
 const sh=a=>{for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
 function start(mode,deck){
+ if(mode==='dict'){stopAT();show('dict');dsearch();$('#dq').focus();return}
  if(!deck&&mode==='story'){const O={HOOK:0,WHAT:1,BODY:2,POSITION:0,REASON:1,COUNTER:2,CLOSE:3},K=c=>c.type+c.topic;deck=pool().filter(c=>c.role).sort((a,b)=>K(a)<K(b)?-1:K(a)>K(b)?1:O[a.role]-O[b.role])}
  if(!deck){let p=pool();if(mode==='cloze')p=p.filter(c=>c.clz&&(c.ans.length||c.loose));if($('#due').checked)p=p.filter(due);
   p.sort((a,b)=>(prog[a.id]?prog[a.id].due:0)-(prog[b.id]?prog[b.id].due:0));deck=p.slice(0,Number($('#n').value));if($('#shuf').checked)sh(deck);}
@@ -230,11 +238,24 @@ const dz=$('#drop');['dragenter','dragover'].forEach(v=>dz.addEventListener(v,e=
 $('#lv').onclick=e=>{const l=e.target.dataset.l;if(!l)return;lv.has(l)?lv.delete(l):lv.add(l);save();home()};
 ['#top','#src','#dk'].forEach(s=>$(s).onchange=home);
 $('#modes').onclick=e=>{const b=e.target.closest('button');if(b)start(b.dataset.m)};
-$('#exit').onclick=$('#home2').onclick=()=>{stopAT();show('home')};
+$('#exit').onclick=$('#home2').onclick=$('#dx').onclick=()=>{stopAT();show('home')};
 $('#clear').onclick=()=>{if(!clr){clr=true;$('#clear').textContent='Tap again to delete everything';setTimeout(()=>{clr=false;$('#clear').textContent='Clear library and progress'},4000);return}
  lib={};prog={};st={streak:0,last:'',today:0};['cp_lib','cp_prog','cp_st'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});clr=false;$('#clear').textContent='Clear library and progress';home()};
 document.addEventListener('keydown',e=>{if(!S||$('#sess').hidden||!/^(flash|story)$/.test(S.mode)||e.target.closest('input,textarea'))return;
  if(e.key===' '&&!e.target.closest('button')){e.preventDefault();$('#body').click()}else if(S.flip&&e.key==='1')fin(S.deck[S.i],false);else if(S.flip&&e.key==='2')fin(S.deck[S.i],true)});
+let DQ='';
+const dcard=c=>`<div class="dr"><div class="dw">${esc(c.word)} <span class="m">${esc(c.meta)}</span></div>${say(c.word)}<div class="sec def"><div class="l">Meaning</div>${c.def}</div>${c.ex?`<div class="sec"><div class="l">Example</div>${c.ex}</div>`:''}${c.use?`<div class="sec"><div class="l">Use it</div>${c.use}</div>`:''}<div class="m" style="margin-top:8px">${esc(c.type)} · ${esc(c.src)}</div></div>`;
+function dsearch(){const q=$('#dq').value.trim().toLowerCase();DQ=q;let r=[];
+ if(q)r=Object.values(lib).map(c=>{const w=c.word.toLowerCase(),sc=w===q?0:w.startsWith(q)?1:w.includes(q)?2:plain(c.def).toLowerCase().includes(q)||plain(c.ex).toLowerCase().includes(q)?3:9;return[sc,c]}).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||a[1].word.localeCompare(b[1].word)).slice(0,40).map(x=>x[1]);
+ $('#dr').innerHTML=(q?(r.length?`<div class="msg">${r.length} in your cards</div>`+r.map(dcard).join(''):'<div class="msg">Not in your cards.</div>'):'<div class="msg">Type a word or phrase to search your cards.</div>')+(q?`<div class="row"><button id="onl">Look up \u201c${esc(q)}\u201d online</button></div><div id="onr"></div>`:'');
+ const o=$('#onl');if(o)o.onclick=lookup}
+async function lookup(){const q=DQ,o=$('#onr');if(!q)return;o.innerHTML='<div class="msg">Looking up\u2026</div>';
+ try{const r=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(q));if(!r.ok)throw 0;const e=(await r.json())[0],ph=(e.phonetics||[]).map(p=>p.text).filter(Boolean)[0]||e.phonetic||'',
+  ms=(e.meanings||[]).slice(0,3).map(m=>({pos:m.partOfSpeech,defs:(m.definitions||[]).slice(0,2)})),first=(ms[0]&&ms[0].defs[0])||{};
+  o.innerHTML=`<div class="dr"><div class="dw">${esc(e.word)} <span class="m">${esc(ph)}</span></div>${say(e.word)}`+ms.map(m=>`<div class="sec"><div class="l">${esc(m.pos)}</div>${m.defs.map(d=>esc(d.definition)+(d.example?`<br><i>${esc(d.example)}</i>`:'')).join('<br>')}</div>`).join('')+`<div class="row"><button class="p" id="addc">Add to my cards</button></div></div>`;
+  $('#addc').onclick=()=>{const id='Dictionary|'+e.word.toLowerCase();lib[id]={id,word:e.word,meta:[ms[0]?ms[0].pos:'',ph].filter(Boolean).join(' \u00b7 '),lvl:'',topic:'My dictionary',tag:'',role:'',src:'My dictionary',type:'Dictionary',loose:false,def:esc(first.definition||''),defT:first.definition||'',ex:esc(first.example||''),use:'',clz:'',ans:[]};LS.s('cp_lib',lib);$('#addc').textContent='Added \u2713';$('#addc').disabled=true}}
+ catch(err){o.innerHTML='<div class="msg">'+(navigator.onLine===false?'You are offline. Online lookup needs internet.':'No result found for \u201c'+esc(q)+'\u201d.')+'</div>'}}
+$('#dq').oninput=dsearch;$('#dq').onkeydown=e=>{if(e.key==='Enter'&&$('#onl'))lookup()};
 home();
 $('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({lib,prog,st})],{type:'application/json'}));a.download='cp-backup-'+day(0)+'.json';a.click()};
 $('#imp').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());Object.assign(lib,d.lib||{});Object.assign(prog,d.prog||{});if(d.st&&(d.st.streak||0)>=st.streak)st=d.st;LS.s('cp_lib',lib);LS.s('cp_prog',prog);LS.s('cp_st',st);$('#msg').textContent='Backup restored.';home()}catch(x){$('#msg').textContent='That file is not a valid backup.'}e.target.value=''};
