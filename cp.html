@@ -47,8 +47,13 @@ textarea{width:100%;min-height:90px;margin-top:10px;font-family:Georgia,serif;fo
 .dr{border-bottom:1px solid var(--ln);padding:14px 2px}.dw{font-size:1.25rem;color:var(--hd)}.m{color:var(--mu);font:italic .85rem Georgia,serif}.dr .sec{margin-top:10px}
 ::selection{background:#31432e;color:#eef1ec}
 @media(max-width:480px){main{padding:28px 16px 44px}}
+.q{font-size:1.02rem;color:var(--mu);max-width:44ch}.kw{font:700 1rem system-ui,sans-serif;letter-spacing:.14em;color:var(--at);background:var(--ac);border-radius:6px;padding:3px 12px;margin:14px 0}.s2{font-size:1.2rem;color:var(--hd);max-width:40ch;line-height:1.9}
+.line{width:100%;min-height:48px;border-bottom:1px dashed var(--ac);display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:6px 0;margin-top:12px}.tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}.tile{font:1rem Georgia,serif;padding:8px 12px}.info{font:.8rem system-ui,sans-serif;color:var(--mu);margin-top:8px}
+.shelves{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}.shelves button:nth-child(3){grid-column:1/-1}.shelves button{text-align:left;padding:14px;border-color:var(--ac);font:1.05rem Georgia,serif;color:var(--hd)}.shelves small{display:block;font:.75rem system-ui,sans-serif;color:var(--mu);margin-top:3px}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}.pairs button{font:.9rem Georgia,serif;padding:10px 8px}.sel{border-color:var(--ac)!important;background:#131c14}.ok{border-color:var(--ok)!important;color:var(--ok)}.no{border-color:var(--bd)!important;color:var(--bd)}
+.gap{display:inline-block;width:8.5em;max-width:100%;margin:2px;padding:3px 6px!important;text-align:center}.gap.ok,.gap.no{border-width:1px}.para{text-align:left;width:100%;line-height:2.2;white-space:pre-line}
 </style></head><body><main>
-<h1>Card Practice <small style="font-size:.6rem;color:var(--mu);font-weight:400">v21</small></h1>
+<h1>Card Practice <small style="font-size:.6rem;color:var(--mu);font-weight:400">v27</small></h1>
 <section id="home">
  <div class="stats" id="stats"></div>
  <label class="drop" id="drop" for="file"><strong>Add card sheets</strong><p>Choose one or several HTML files, or drag them here. They are saved on this device.</p></label>
@@ -57,20 +62,22 @@ textarea{width:100%;min-height:90px;margin-top:10px;font-family:Georgia,serif;fo
  <div id="lib" hidden>
   <div class="box">
    <div class="lbl">Level (none selected = all)</div><div class="bar" id="lv"></div>
-   <div class="r2"><label>Topic <select id="top"></select></label><label>Deck <select id="dk"></select></label><label>Source <select id="src"></select></label></div>
+   <div class="lbl">Topic (none selected = all)</div><div class="bar" id="dks"></div>
+   <div class="r2"><label>Source <select id="src"></select></label></div>
    <div class="r2"><label><input type="checkbox" id="shuf" checked> Shuffle</label><label><input type="checkbox" id="due"> Due cards only</label><label><input type="checkbox" id="rev"> Flashcards: meaning → word</label><label>Cards <select id="n"><option>10</option><option selected>20</option><option>50</option><option value="9999">All</option></select></label><label>Auto-teacher pause <select id="gap"><option value="3">3s</option><option value="5" selected>5s</option><option value="8">8s</option></select></label></div>
    <div id="cnt"></div>
   </div>
   <div class="modes" id="modes">
+   <button data-m="auto">1 · Auto-teacher<small>Get to know the words</small></button>
+   <button data-m="quiz">2 · Quiz<small>Test your memory</small></button>
+   <button data-m="cloze">3 · Fill the blank<small>Use the word in a sentence</small></button>
+   <button data-m="type">4 · Type it<small>Read the meaning, type the word</small></button>
    <button data-m="flash">Flashcards<small>Flip, then rate yourself</small></button>
-   <button data-m="auto">Auto-teacher<small>Hands-free: it speaks, you repeat</small></button>
-   <button data-m="cloze">Fill the blank<small>Complete the example sentence</small></button>
-   <button data-m="type">Type it<small>Read the meaning, type the word</small></button>
-   <button data-m="quiz">Quiz<small>Pick the right word of four</small></button>
-   <button data-m="story">Tell the story<small>Cue cards and Part 3, in order</small></button>
    <button data-m="dict">Dictionary<small>Search any word or phrase</small></button>
    <button data-m="write" id="wm" hidden>Write a sentence<small>Get feedback from Claude</small></button>
   </div>
+  <div class="lbl">Shelves</div>
+  <div class="shelves"><button data-sh="idiom">Idioms shelf<small id="nidm"></small></button><button data-sh="c2">C2 shelf<small id="nc2"></small></button><button data-sh="speak">Speaking shelf<small id="nsp"></small></button></div>
   <div class="box"><div class="lbl">Mastered by source</div><div id="bysrc"></div></div>
   <button id="clear">Clear library and progress</button>
  </div>
@@ -80,6 +87,11 @@ textarea{width:100%;min-height:90px;margin-top:10px;font-family:Georgia,serif;fo
  <div class="top"><button id="dx">← Home</button><span>Dictionary</span><span></span></div>
  <input type="search" id="dq" name="dict-q" enterkeyhint="search" placeholder="Search a word or phrase" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="width:100%;margin:8px 0 12px">
  <div id="dr"></div>
+</section>
+<section id="shelf" hidden>
+ <div class="top"><button id="sx">← Home</button><span id="stl"></span><span></span></div>
+ <div id="sfb" style="margin-top:12px"></div><div class="r2"><label>How many <select id="sn"><option>10</option><option selected>20</option><option value="9999">All</option></select></label></div><div class="lbl" id="scnt"></div>
+ <div class="msg" id="smsg"></div><div class="modes" id="sm"></div>
 </section>
 <section id="sess" hidden>
  <div class="top"><button id="exit">← Home</button><span id="pc"></span><span id="ps"></span></div>
@@ -99,11 +111,13 @@ const IV=[0,6e5,864e5,2592e5,6048e5,18144e5],day=o=>new Date(Date.now()+o*864e5)
 const rich=el=>el?[...el.childNodes].map(n=>n.nodeName==='B'?'<b>'+esc(n.textContent)+'</b>':n.nodeName==='I'?'<i>'+esc(n.textContent)+'</i>':n.nodeName==='BR'?'<br>':esc(n.textContent)).join(''):'';
 Object.keys(lib).forEach(k=>{if(!k.includes('|')){const c=lib[k];c.type='Vocab';c.id='Vocab|'+k;lib[c.id]=c;delete lib[k];if(prog[k]){prog[c.id]=prog[k];delete prog[k]}}});
 function parse(text,name){
+ const les=new DOMParser().parseFromString(text,'text/html').querySelector('script#lesson');if(les)return parseLesson(JSON.parse(les.textContent),name);
  const d=new DOMParser().parseFromString(text,'text/html'),out=[],fr={},base=name.replace(/\.html?$/i,''),pg=[...d.querySelectorAll('.page')];
  const story=[...d.querySelectorAll('.slot')].some(x=>/^(POSITION|REASON|COUNTER)$/i.test(x.textContent.trim()))?'Part 3':'Cue card';
  (pg.length?pg:[d.body]).forEach((p,k,a)=>{const src=base+(a.length>1?' · set '+(k+1):'');
   p.querySelectorAll('.card').forEach(c=>{
    const g=x=>c.querySelector(x),t=x=>g(x)?g(x).textContent.trim():'',tag=t('.tag'),role=t('.slot').toUpperCase();
+   if(c.classList.contains('kwt')){const q=t('.q'),a=t('.a');if(!q||!a)return;out.push({word:t('.phrase'),meta:'C2',lvl:'C2',topic:t('.topic'),tag,role:'',src:base,type:'C2',loose:false,def:esc(t('.def')),defT:t('.def'),ex:esc(t('.b'))+' <b>'+esc(a)+'</b>'+esc(t('.af').replace(/^(?=[^,.])/,' ')),use:'',clz:'',ans:[],q,key:t('.key'),b:t('.b'),a,af:t('.af')});return}
    if(g('.rule')&&!g('.def')){fr[tag]=rich(g('.rule')).replace(/<br>/g,' / ');return}
    const word=t('.word')||t('.bword')||t('.rule-name'),dEl=g('.def')||g('.meta');if(!word||!dEl)return;
    const type=g('.exs')?'Speaking P1':g('.bword')?story:g('.word')?'Vocab':'Grammar';
@@ -111,27 +125,31 @@ function parse(text,name){
    const cl=exEl&&exEl.querySelector('b')?exEl:us&&us.querySelector('b')?us:null,bl='<span class="blank"></span>';
    out.push({word,meta,lvl:(meta.match(/\b[ABC][12]\b/)||[''])[0],topic:t('.topic'),tag,role,src,type,loose:type==='Speaking P1',def:rich(dEl),defT:dEl.textContent.trim(),ex:rich(exEl),use:rich(us),
     clz:cl?rich(cl).replace(/<b>.*?<\/b>/g,bl):type==='Speaking P1'&&exEl?rich(exEl).replace(/\.{3}/,bl):'',ans:cl?[...cl.querySelectorAll('b')].map(b=>b.textContent):[]});});});
- out.forEach(c=>{if(c.type==='Grammar'&&fr[c.tag])c.word=fr[c.tag];c.id=c.type+'|'+c.word.toLowerCase()+(c.role?'|'+c.topic.toLowerCase()+'|'+c.role:'')});
+ out.forEach(c=>{if(c.type==='Grammar'&&fr[c.tag])c.word=fr[c.tag];c.id=c.type==='C2'?'C2|'+c.q.toLowerCase():c.type+'|'+c.word.toLowerCase()+(c.role?'|'+c.topic.toLowerCase()+'|'+c.role:'')});
  return out;
 }
 const due=c=>!prog[c.id]||prog[c.id].due<=Date.now(),mast=c=>prog[c.id]&&prog[c.id].box>=4;
 function rate(c,ok){const p=prog[c.id]||(prog[c.id]={box:0,due:0,n:0});p.n++;p.box=ok?Math.min(5,p.box+1):0;p.due=Date.now()+IV[p.box];LS.s('cp_prog',prog);
  const d=day(0);if(st.last!==d){st.streak=st.last===day(-1)?st.streak+1:1;st.last=d;st.today=0}st.today++;LS.s('cp_st',st);}
-function pool(){return Object.values(lib).filter(c=>(!lv.size||lv.has(c.lvl))&&(!$('#dk').value||c.type===$('#dk').value)&&(!$('#top').value||c.topic===$('#top').value)&&(!$('#src').value||c.src===$('#src').value))}
+let dks=new Set(SET.dks||[]),EX=LS.g('cp_ex',{}),SHELF='';
+const deckOf=c=>c.type==='Vocab'?({ART:'Article',POD:'Podcast',IDI:'Idioms',VOC:'Vocabulary'}[c.tag]||'Vocab'):c.type==='Speaking P1'?'Part 1':c.type,main=()=>Object.values(lib).filter(c=>c.type!=='C2'&&c.type!=='Idiom');
+function pool(){return main().filter(c=>(!lv.size||lv.has(c.lvl))&&(!dks.size||dks.has(deckOf(c)))&&(!$('#src').value||c.src===$('#src').value))}
 function home(){
  const all=Object.values(lib),has=all.length>0;$('#lib').hidden=!has;
  const sk=st.last===day(0)||st.last===day(-1)?st.streak:0;
  $('#stats').innerHTML=has?`<span>🔥 <b>${sk}</b> day streak</span><span><b>${st.last===day(0)?st.today:0}</b> answers today</span><span><b>${all.filter(due).length}</b> due now</span><span><b>${all.filter(mast).length}</b>/${all.length} mastered</span>`:'';
  if(!has)return;
  const opts=(id,vals,lab)=>{const v=$(id).options.length>1?$(id).value:(SET[id.slice(1)]||'');$(id).innerHTML=`<option value="">${lab}</option>`+[...new Set(vals)].sort(new Intl.Collator(undefined,{numeric:true,sensitivity:'base'}).compare).map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')};
- opts('#dk',all.map(c=>c.type),'All decks');opts('#top',all.map(c=>c.topic).filter(Boolean),'All topics');const tv=$('#top').value,sub=tv?all.filter(c=>c.topic===tv):all;opts('#src',sub.map(c=>c.src),'All sources');
+ const mn=main(),decks=[...new Set(mn.map(deckOf))].sort();dks.forEach(x=>{if(!decks.includes(x))dks.delete(x)});$('#dks').innerHTML=decks.map(x=>`<button class="chip${dks.has(x)?' on':''}" data-d="${esc(x)}">${esc(x)}</button>`).join('');const dm=mn.filter(c=>!dks.size||dks.has(deckOf(c)));
+ $('#nidm').textContent=all.filter(c=>c.type==='Idiom'||(c.type==='Vocab'&&c.tag==='IDI')).length+' idioms';$('#nsp').textContent=all.filter(isSp).length+' cards · Part 1, Cue card, Part 3';$('#nc2').textContent=all.filter(c=>c.type==='C2').length+' questions';
+ const sub=dm;opts('#src',sub.map(c=>c.src),'All sources');
  $('#lv').innerHTML=['B1','B2','C1','C2'].filter(l=>all.some(c=>c.lvl===l)).map(l=>`<button class="chip${lv.has(l)?' on':''}" data-l="${l}">${l}</button>`).join('');
  const p=pool();$('#cnt').textContent=`${p.length} cards match · ${p.filter(due).length} due now`;
  const g={};sub.forEach(c=>{(g[c.src]=g[c.src]||[0,0])[1]++;if(mast(c))g[c.src][0]++});
  $('#bysrc').innerHTML=Object.entries(g).sort((a,b)=>a[0].localeCompare(b[0],undefined,{numeric:true})).map(([k,v])=>`<div class="src"><span>${esc(k)}</span><div class="trk"><div class="fl" style="width:${v[0]/v[1]*100}%"></div></div><span>${v[0]}/${v[1]}</span></div>`).join('');
  $('#wm').hidden=!SAMPLE;
 }
-function save(){SET={top:$('#top').value,src:$('#src').value,dk:$('#dk').value,n:$('#n').value,gap:$('#gap').value,shuf:$('#shuf').checked,due:$('#due').checked,rev:$('#rev').checked,rex:$('#rx1')?$('#rx1').checked:SET.rex,ruse:$('#rx2')?$('#rx2').checked:SET.ruse,lv:[...lv]};LS.s('cp_set',SET)}
+function save(){SET={sf:SET.sf,src:$('#src').value,n:$('#n').value,gap:$('#gap').value,shuf:$('#shuf').checked,due:$('#due').checked,rev:$('#rev').checked,rex:$('#rx1')?$('#rx1').checked:SET.rex,ruse:$('#rx2')?$('#rx2').checked:SET.ruse,lv:[...lv],dks:[...dks]};LS.s('cp_set',SET)}
 $('#shuf').checked=SET.shuf!==false;$('#due').checked=!!SET.due;$('#rev').checked=!!SET.rev;if(SET.n)$('#n').value=SET.n;if(SET.gap)$('#gap').value=SET.gap;
 $('#home').addEventListener('change',save);$('#act').addEventListener('change',save);
 const plain=h=>new DOMParser().parseFromString(h,'text/html').body.textContent,dead=id=>!AT||AT.id!==id,zz=ms=>new Promise(r=>setTimeout(r,ms));
@@ -141,6 +159,8 @@ async function cdn(sec,id){for(let k=sec;k>0&&!dead(id);k--){const e=$('#cd');if
 async function runAT(id){
  while(!dead(id)&&S.i<S.deck.length){
   const c=S.deck[S.i],gap=Number($('#gap').value)||5;
+  if(c.sa){render();ms(c.word);for(const t of c.sa.ask){await sp(t);if(dead(id))return}await cdn(gap,id);if(dead(id))return;
+   $('#body').innerHTML=c.sa.back;$('#body').scrollTop=0;for(const [t,k] of c.sa.tell){if(k&&!$('#'+k).checked)continue;await sp(t);if(dead(id))return}await cdn(gap,id);if(dead(id))return;S.i++;continue}
   render();ms(c.word);await sp(c.word);if(dead(id))return;await cdn(gap,id);if(dead(id))return;
   $('#body').innerHTML=`<span class="tag">${esc(c.tag)}</span><span class="topic">${esc(c.topic)}</span>`+rv(c);$('#body .word').insertAdjacentHTML('beforeend','<span class="cd" id="cd"></span>');
   await sp(c.word);if(dead(id))return;await sp(plain(c.def.replace(/<br>/g,'. ')));if(dead(id))return;
@@ -155,26 +175,28 @@ function wavUrl(){const n=8000,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o,t)
 function setMS(){const m=navigator.mediaSession;if(!m||setMS.d)return;setMS.d=1;const h=(a,f)=>{try{m.setActionHandler(a,f)}catch(e){}};h('play',()=>{if(AT&&!AT.run)tgl()});h('pause',()=>{if(AT&&AT.run)tgl()});h('nexttrack',()=>go(1));h('previoustrack',()=>go(-1))}
 function ms(t){try{const m=navigator.mediaSession;if(m){m.metadata=new MediaMetadata({title:t,artist:'Card Practice',album:'Auto-teacher'});m.playbackState=AT&&AT.run?'playing':'paused'}}catch(e){}}
 function keep(on){try{if(on){if(!ka){ka=new Audio(wavUrl());ka.loop=true}ka.play().catch(()=>{});setMS()}else if(ka)ka.pause()}catch(e){}}
-function tgl(){if(!AT)return;if(AT.run){AT.run=false;AT.id++;try{speechSynthesis.cancel()}catch(e){}$('#pz').textContent='Play';if(ka)ka.pause();ms(S.deck[S.i].word)}else{AT.run=true;$('#pz').textContent='Pause';keep(true);ms(S.deck[S.i].word);runAT(++AT.id)}}
+function tgl(){if(!AT)return;if(AT.run){AT.run=false;AT.id++;try{speechSynthesis.cancel()}catch(e){}$('#pz').textContent='Play';if(ka)ka.pause();ms(S.deck[S.i].word)}else{AT.run=true;$('#pz').textContent='Pause';keep(true);ms(S.deck[S.i].word);runAT(AT.id=++ATN)}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AT&&AT.run){try{speechSynthesis.resume()}catch(e){}}});
-function beginAT(){AT={id:1,run:true};const a=$('#act');a.className='act';a.style.cssText='grid-template-columns:repeat(3,1fr)';
+let ATN=0;
+function beginAT(){AT={id:++ATN,run:true};const a=$('#act');a.className='act';a.style.cssText='grid-template-columns:repeat(3,1fr)';
  a.innerHTML='<button id="bk">\u2190 Back</button><button id="pz">Pause</button><button id="sk">Next \u2192</button><div class="tks"><label class="tk"><input type="checkbox" id="rx1"> Example</label><label class="tk"><input type="checkbox" id="rx2"> Use it</label></div>';$('#rx1').checked=!!SET.rex;$('#rx2').checked=!!SET.ruse;
  $('#bk').onclick=()=>go(-1);$('#sk').onclick=()=>go(1);
  $('#pz').onclick=tgl;
  try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
- keep(true);runAT(1)}
-function go(d){if(!AT)return;AT.id++;try{speechSynthesis.cancel()}catch(e){}S.i=Math.max(0,S.i+d);if(S.i>=S.deck.length)return endAuto();if(AT.run)runAT(AT.id);else render()}
+ keep(true);runAT(AT.id)}
+function go(d){if(!AT)return;AT.id=++ATN;try{speechSynthesis.cancel()}catch(e){}S.i=Math.max(0,S.i+d);if(S.i>=S.deck.length)return endAuto();if(AT.run)runAT(AT.id);else render()}
 function stopAT(){if(AT)AT.id++;AT=null;keep(false);try{speechSynthesis.cancel()}catch(e){}$('#act').style.cssText='';$('#act').className='act'}
-function endAuto(){stopAT();$('#fin').textContent='Round complete';$('#fsub').textContent=S.deck.length+' cards read aloud.';$('#miss').innerHTML='';$('#redo').disabled=false;$('#redo').textContent='Run again';$('#redo').onclick=()=>start('auto',S.deck);show('done')}
-function show(id){['home','dict','sess','done'].forEach(x=>$('#'+x).hidden=x!==id);if(id==='home')home()}
+function endAuto(){stopAT();$('#fin').textContent='Round complete';$('#fsub').textContent=S.deck.length+' cards read aloud.';$('#miss').innerHTML='';$('#redo').disabled=false;$('#redo').textContent='Run again';$('#redo').onclick=()=>S.mode==='sauto'?shelfAuto(S.deck):start('auto',S.deck);show('done')}
+function show(id){['home','shelf','dict','sess','done'].forEach(x=>$('#'+x).hidden=x!==id);if(id==='home')home()}
 const sh=a=>{for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+const ORD={HOOK:0,WHAT:1,BODY:2,POSITION:0,REASON:1,COUNTER:2,CLOSE:3};
+function inStory(d){const K=c=>c.type+c.topic,r=d.filter(c=>c.role).sort((a,b)=>K(a)<K(b)?-1:K(a)>K(b)?1:ORD[a.role]-ORD[b.role]);let k=0;return d.map(c=>c.role?r[k++]:c)}
 function start(mode,deck){
  if(mode==='dict'){stopAT();show('dict');dsearch();$('#dq').focus();return}
- if(!deck&&mode==='story'){const O={HOOK:0,WHAT:1,BODY:2,POSITION:0,REASON:1,COUNTER:2,CLOSE:3},K=c=>c.type+c.topic;deck=pool().filter(c=>c.role).sort((a,b)=>K(a)<K(b)?-1:K(a)>K(b)?1:O[a.role]-O[b.role])}
- if(!deck){let p=pool();if(mode==='cloze')p=p.filter(c=>c.clz&&(c.ans.length||c.loose));if($('#due').checked)p=p.filter(due);
-  p.sort((a,b)=>(prog[a.id]?prog[a.id].due:0)-(prog[b.id]?prog[b.id].due:0));deck=p.slice(0,Number($('#n').value));if($('#shuf').checked)sh(deck);}
+ const c2=/^c2/.test(mode);if(!deck){let p=c2?Object.values(lib).filter(c=>c.type==='C2'&&inSF('c2',c.topic)):pool();if(mode==='cloze')p=p.filter(c=>c.clz&&(c.ans.length||c.loose));if(!c2&&$('#due').checked)p=p.filter(due);
+  p.sort((a,b)=>(prog[a.id]?prog[a.id].due:0)-(prog[b.id]?prog[b.id].due:0));deck=p.slice(0,Number($(c2?'#sn':'#n').value));if(c2||$('#shuf').checked)sh(deck);if(mode==='flash')deck=inStory(deck);}
  if(!deck.length){$('#msg').textContent='No cards match those filters (or none are due). Try loosening them.';return}
- $('#msg').textContent='';stopAT();S={mode,deck,i:0,res:[],flip:false,chk:false};show('sess');render();if(mode==='auto')beginAT();
+ $('#msg').textContent='';stopAT();S={mode,deck,i:0,res:[],flip:false,chk:false,shelf:c2?'c2':deck&&S&&S.shelf==='speak'&&SHELF==='speak'?'speak':''};show('sess');render();if(mode==='auto')beginAT();
 }
 function note(m){let n=$('#tt');if(!n){n=document.createElement('div');n.id='tt';n.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:8px 12px;font-size:.8rem;z-index:9';document.body.appendChild(n)}n.textContent=m;clearTimeout(n.t);n.t=setTimeout(()=>n.remove(),7000)}
 function speak(t,n,cb){n=n||0;
@@ -190,14 +212,16 @@ const inp=ph=>`<div class="ans"><input type="search" id="in" name="ans-x" enterk
 function render(){
  const c=S.deck[S.i],m=S.mode;S.flip=false;S.chk=false;
  $('#pc').textContent=`${S.i+1} / ${S.deck.length}`;$('#ps').textContent=S.res.filter(x=>x===true).length+' correct';$('#fill').style.width=S.i/S.deck.length*100+'%';
+ if(m==='sauto'){$('#body').onclick=null;$('#body').innerHTML=c.sa.front;return}
+ if(/^c2/.test(m))return renderC2(c,m);
  const hd=`<span class="tag">${esc(c.tag)}</span><span class="topic">${esc(c.topic)}</span>`;let h='';$('#act').hidden=m!=='auto';
- if(m==='auto')h=autoFront(c);else if(m==='story')h=`<div class="meta">${esc(c.type)} · ${esc(c.topic)}</div><div class="word">${esc(c.role)}</div><div class="hint">Say this part of your answer out loud, then tap to compare.</div>`;else if(m==='flash')h=$('#rev').checked?`<div class="defbig">${c.def}</div><div class="hint">Which word or phrase? Tap to reveal.</div>`:`<div class="word">${esc(c.word)}</div><div class="meta">${esc(c.meta)}</div>${say(c.word)}<div class="hint">Tap to reveal the meaning.</div>`;
+ if(m==='auto')h=autoFront(c);else if(m==='flash'&&c.role)h=`<div class="meta">${esc(c.type)} · ${esc(c.topic)}</div><div class="word">${esc(c.role)}</div><div class="hint">Say this part of your answer out loud, then tap to compare.</div>`;else if(m==='flash')h=$('#rev').checked?`<div class="defbig">${c.def}</div><div class="hint">Which word or phrase? Tap to reveal.</div>`:`<div class="word">${esc(c.word)}</div><div class="meta">${esc(c.meta)}</div>${say(c.word)}<div class="hint">Tap to reveal the meaning.</div>`;
  else if(m==='cloze')h=`<div class="defbig">${c.clz}</div><div class="sec def"><div class="l">Meaning</div>${c.def}</div>${inp('Type the missing word or phrase')}`;
  else if(m==='type')h=`<div class="meta">${esc(c.meta.split(' · ')[0])}</div><div class="defbig">${c.def}</div>${inp('Type the word or phrase')}`;
- else if(m==='quiz'){const o=sh([c,...sh(Object.values(lib).filter(x=>x.id!==c.id&&x.type===c.type)).slice(0,3)]);S.opts=o;h=`<div class="defbig">${c.def}</div><div id="fb" style="width:100%">`+o.map((x,k)=>`<button class="opt" data-k="${k}">${esc(x.word)}</button>`).join('')+'</div>'}
+ else if(m==='quiz'){const o=sh([c,...sh(Object.values(lib).filter(x=>x.id!==c.id&&x.type===c.type&&x.word!==c.word)).slice(0,3)]);S.opts=o;h=`<div class="defbig">${c.def}</div><div id="fb" style="width:100%">`+o.map((x,k)=>`<button class="opt" data-k="${k}">${esc(x.word)}</button>`).join('')+'</div>'}
  else h=`<div class="word sm">${esc(c.word)}</div><div class="meta">${esc(c.meta)}</div><div class="defbig">${c.def}</div><textarea id="ta" placeholder="Write your own sentence using this expression"></textarea><button class="p" id="gf" style="margin-top:8px">Get feedback</button><div class="fbk" id="fk"></div>`;
  $('#body').innerHTML=hd+h;
- if(m==='flash'||m==='story')$('#body').onclick=e=>{if(e.target.closest('button'))return;S.flip=!S.flip;const f=S.flip;if(f){$('#body').innerHTML=hd+rv(c);$('#act').innerHTML='<button class="again" id="ag">Again</button><button class="got" id="gt">Got it</button>';$('#act').hidden=false;$('#ag').onclick=()=>fin(c,false);$('#gt').onclick=()=>fin(c,true)}else render()};
+ if(m==='flash')$('#body').onclick=e=>{if(e.target.closest('button'))return;S.flip=!S.flip;const f=S.flip;if(f){$('#body').innerHTML=hd+rv(c);$('#act').innerHTML='<button class="again" id="ag">Again</button><button class="got" id="gt">Got it</button>';$('#act').hidden=false;$('#ag').onclick=()=>fin(c,false);$('#gt').onclick=()=>fin(c,true)}else render()};
  else $('#body').onclick=null;
  const i=$('#in');if(i){i.focus();i.onkeydown=e=>{if(e.key==='Enter')check()};$('#chk').onclick=check}
  if($('#gf'))$('#gf').onclick=feedback;
@@ -210,12 +234,11 @@ function check(){
  if(S.chk)return next();const v=$('#in').value.trim();if(!v)return;const c=S.deck[S.i];
  const t=S.mode==='cloze'?[...c.ans,...vars(c)]:vars(c),ok=c.loose&&S.mode==='cloze'?nz(v).length>2&&vars(c).some(x=>nz(x).includes(nz(v))||nz(v).includes(nz(x))):t.some(x=>nz(x)===nz(v));
  S.chk=true;S.res[S.i]=ok;rate(c,ok);$('#chk').textContent='Next →';
- $('#fb').innerHTML=`<div class="${ok?'good':'bad'}">${ok?'✔ Correct':'✘ Not quite: '+esc(c.word)}</div>`+(ok?'':'<button id="ovr" style="margin-top:6px">I was right</button>')+rv(c);
- const o=$('#ovr');if(o)o.onclick=()=>{S.res[S.i]=true;rate(c,true);$('#ps').textContent=S.res.filter(x=>x===true).length+' correct';o.remove()};
+ $('#fb').innerHTML=`<div class="${ok?'good':'bad'}">${ok?'✔ Correct':'✘ Not quite: '+esc(c.word)}</div>`+rv(c);
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-say]');if(b){speak(b.dataset.say);return}
- const o=e.target.closest('.opt');if(o&&S&&!S.chk){S.chk=true;const c=S.deck[S.i],pick=S.opts[o.dataset.k],ok=pick.id===c.id;S.res[S.i]=ok;rate(c,ok);
+ const o=e.target.closest('.opt');if(o&&S&&S.mode!=='idm'&&!S.chk){S.chk=true;const c=S.deck[S.i],pick=S.opts[o.dataset.k],ok=pick.id===c.id;S.res[S.i]=ok;rate(c,ok);
   document.querySelectorAll('.opt').forEach((x,k)=>{x.disabled=true;if(S.opts[k].id===c.id)x.classList.add('c');else if(x===o)x.classList.add('w')});
   $('#fb').insertAdjacentHTML('beforeend',rv(c)+'<button class="p" id="nx" style="margin-top:10px">Next →</button>');$('#nx').onclick=next;$('#ps').textContent=S.res.filter(x=>x===true).length+' correct'}
 });
@@ -230,20 +253,149 @@ function finish(){
  $('#miss').innerHTML=miss.map(m=>`<div><b>${esc(m.word)}</b></div>`).join('');$('#redo').disabled=!miss.length;$('#redo').textContent='Practise missed';$('#redo').onclick=()=>start(S.mode,miss);show('done');
 }
 async function addFiles(fs){
- let add=0,dup=0;for(const f of fs){const cs=parse(await f.text(),f.name);cs.forEach(c=>{if(lib[c.id])dup++;else{lib[c.id]=c;add++}})}
- LS.s('cp_lib',lib);$('#msg').textContent=add?`Added ${add} cards${dup?` (${dup} duplicates skipped)`:''}.`:'No cards with a definition were found in that file.';home();
+ let add=0,dup=0;for(const f of fs){let cs;try{cs=parse(await f.text(),f.name)}catch(e){$('#msg').textContent=f.name+': the lesson data is broken. Ask for a new file.';return}cs.forEach(c=>{if(lib[c.id]&&c.type==='Vocab'&&lib[c.id].tag!==c.tag)c.id+='|'+c.tag;if(lib[c.id])dup++;else{lib[c.id]=c;add++}})}
+ LS.s('cp_lib',lib);LS.s('cp_ex',EX);$('#msg').textContent=add?`Added ${add} cards${dup?` (${dup} duplicates skipped)`:''}.`:'No cards with a definition were found in that file.';home();
 }
 $('#file').onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
 const dz=$('#drop');['dragenter','dragover'].forEach(v=>dz.addEventListener(v,e=>{e.preventDefault();dz.classList.add('ov')}));
 ['dragleave','drop'].forEach(v=>dz.addEventListener(v,e=>{e.preventDefault();dz.classList.remove('ov')}));dz.addEventListener('drop',e=>addFiles([...e.dataTransfer.files]));
 $('#lv').onclick=e=>{const l=e.target.dataset.l;if(!l)return;lv.has(l)?lv.delete(l):lv.add(l);save();home()};
-['#top','#src','#dk'].forEach(s=>$(s).onchange=home);
+$('#dks').onclick=e=>{const d=e.target.dataset.d;if(!d)return;dks.has(d)?dks.delete(d):dks.add(d);$('#src').value='';SET.src='';save();home()};
+$('#src').onchange=home;
 $('#modes').onclick=e=>{const b=e.target.closest('button');if(b)start(b.dataset.m)};
-$('#exit').onclick=$('#home2').onclick=$('#dx').onclick=()=>{stopAT();show('home')};
+$('#home2').onclick=$('#dx').onclick=$('#sx').onclick=()=>{stopAT();show('home')};
+$('#exit').onclick=()=>{stopAT();if(S&&S.shelf)openShelf(S.shelf);else show('home')};
 $('#clear').onclick=()=>{if(!clr){clr=true;$('#clear').textContent='Tap again to delete everything';setTimeout(()=>{clr=false;$('#clear').textContent='Clear library and progress'},4000);return}
- lib={};prog={};st={streak:0,last:'',today:0};['cp_lib','cp_prog','cp_st'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});clr=false;$('#clear').textContent='Clear library and progress';home()};
-document.addEventListener('keydown',e=>{if(!S||$('#sess').hidden||!/^(flash|story)$/.test(S.mode)||e.target.closest('input,textarea'))return;
+ lib={};prog={};EX={};st={streak:0,last:'',today:0};['cp_lib','cp_prog','cp_st','cp_ex'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});clr=false;$('#clear').textContent='Clear library and progress';home()};
+document.addEventListener('keydown',e=>{if(!S||$('#sess').hidden||!/^flash$/.test(S.mode)||e.target.closest('input,textarea'))return;
  if(e.key===' '&&!e.target.closest('button')){e.preventDefault();$('#body').click()}else if(S.flip&&e.key==='1')fin(S.deck[S.i],false);else if(S.flip&&e.key==='2')fin(S.deck[S.i],true)});
+const c2n=s=>s.toLowerCase().replace(/[’‘]/g,"'").replace(/can't|can not/g,'cannot').replace(/won't/g,'will not').replace(/n't\b/g,' not').replace(/'d\b/g,' would').replace(/[^a-z0-9\s-]/g,'').replace(/\s+/g,' ').trim();
+function renderC2(c,m){
+ const step=m==='c2'?((b)=>b<1?'build':b<3?'hint':b<4?'type':'say')((prog[c.id]||{}).box||0):m.slice(2);
+ const name={build:'Build it',hint:'Type it · first letters',type:'Type it',say:'Say it'}[step],words=c.a.split(' ');
+ $('#act').hidden=true;$('#body').onclick=null;
+ const gap=x=>`${esc(c.b)} ${x}${/^[,.]/.test(c.af)?'':' '}${esc(c.af)}`;
+ let h=`<span class="tag">C2 · ${name}</span><span class="topic">${esc(c.topic)}</span><div class="q">${esc(c.q)}</div><div class="kw">${esc(c.key)}</div><div class="s2">${gap('<span class="blank"></span>')}</div>`;
+ if(step==='build')h+=`<div class="line" id="ln"></div><div class="tiles" id="tl"></div><button class="p" id="ck" style="margin-top:14px">Check</button>`;
+ else if(step==='say')h+=`<div class="hint">Say the whole second sentence aloud, then check.</div><button class="p" id="ck" style="margin-top:14px">Show answer</button>`;
+ else h+=(step==='hint'?`<div class="info">${words.map(w=>esc(w[0])+'·'.repeat(w.length-1)).join(' ')}</div>`:'')+`<div class="ans"><input type="search" id="in" name="ans-x" enterkeyhint="done" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="3 to 8 words"><button class="p" id="ck">Check</button></div><div class="info" id="inf"></div>`;
+ $('#body').innerHTML=h+'<div id="fb" style="width:100%"></div>';$('#body').scrollTop=0;
+ let picked=[];
+ if(step==='build'){const bank=sh(words.map((w,k)=>k));
+  const draw=()=>{$('#ln').innerHTML=picked.map(k=>`<button class="tile" data-r="${k}">${esc(words[k])}</button>`).join('');$('#tl').innerHTML=bank.filter(k=>!picked.includes(k)).map(k=>`<button class="tile" data-a="${k}">${esc(words[k])}</button>`).join('')};draw();
+  const tap=e=>{const d=e.target.dataset;if(S.chk)return;if(d.a!==undefined)picked.push(+d.a);else if(d.r!==undefined)picked=picked.filter(k=>k!==+d.r);else return;draw()};$('#ln').onclick=tap;$('#tl').onclick=tap}
+ const reveal=ok=>{$('#ck').hidden=true;const i=$('#in');if(i)i.disabled=true;
+  $('#fb').innerHTML=(ok===null?'':`<div class="${ok?'good':'bad'}">${ok?'✔ Correct':'✘ Not quite'}</div>`)+`<div class="sec"><div class="l">Answer</div>${c.ex}</div><div class="sec def"><div class="l">${esc(c.word)}</div>${c.def}</div>${say(c.b+' '+c.a+' '+c.af)}`;
+  const a=$('#act');a.hidden=false;
+  const done=v=>{if(!v&&!S.deck.slice(S.i+1).includes(c)&&!(S.back=S.back||{})[c.id]){S.back[c.id]=1;S.deck.push(c)}fin(c,v)};
+  if(ok===null){a.innerHTML='<button class="again" id="ag">Again</button><button class="got" id="gt">Got it</button>';$('#ag').onclick=()=>done(false);$('#gt').onclick=()=>done(true)}
+  else{a.innerHTML='<button class="got" id="gt">Next →</button>';$('#gt').onclick=()=>done(ok);}
+  $('#fb').scrollIntoView({block:'nearest'})};
+ $('#ck').onclick=()=>{if(S.chk)return;if(step==='say'){S.chk=true;return reveal(null)}
+  const v=step==='build'?picked.map(k=>words[k]).join(' '):$('#in').value;if(!v.trim()||(step==='build'&&picked.length<words.length))return;S.chk=true;reveal(c2n(v)===c2n(c.a))};
+ const i=$('#in');if(i){i.focus({preventScroll:true});i.onkeydown=e=>{if(e.key==='Enter')$('#ck').click()};i.oninput=()=>{const n=i.value.trim().split(/\s+/).filter(Boolean).length,k=new RegExp('\\b'+c.key+'\\b','i').test(i.value);$('#inf').textContent=n?`${n} words · key word ${k?'✔':'missing'}`:''}}
+}
+/* ---------- shelves ---------- */
+const SF=k=>new Set((SET.sf||{})[k]||[]),inSF=(k,v)=>{const x=SF(k);return !x.size||x.has(v)};
+const PARTS=['Speaking P1','Cue card','Part 3'],isSp=c=>PARTS.includes(c.type),SM=[['spauto','1 · Auto-teacher','Hands-free: listen and repeat'],['flash','2 · Flashcards','Tell the story: hook, what, body, in order'],['cloze','3 · Fill the blank','Say it, then type the missing words']];
+function spCards(){const tp=$('#st')?$('#st').value:'';return Object.values(lib).filter(c=>isSp(c)&&inSF('speak',c.type)&&(!tp||c.topic===tp))}
+function spStart(m){let d=spCards();if(m==='cloze')d=d.filter(c=>c.clz&&(c.ans.length||c.loose));d=inStory(d).slice(0,Number($('#sn').value));
+ if(!d.length){$('#smsg').textContent='Add your Part 1, cue card or Part 3 file on the Home screen first.';return}
+ start(m==='spauto'?'auto':m,d);S.shelf='speak'}
+const mk=t=>esc(t).replace(/\{\{(.+?)\}\}/g,(m,a)=>'<b>'+a.split('|')[0]+'</b>').replace(/\*(.+?)\*/g,'<b>$1</b>');
+function parseLesson(L,name){
+ const key='Lesson '+L.lesson+' · '+L.book,arr=x=>Array.isArray(x)?x:[];EX[key]={choose:arr(L.choose),blanks:arr(L.blanks),truefalse:arr(L.truefalse)};
+ return arr(L.idioms).map(x=>{const exs=arr(x.examples).map(mk);return{id:'Idiom|'+key+'|'+String(x.idiom).toLowerCase(),word:x.idiom,meta:'idiom',lvl:'',topic:L.book,tag:'IDI',role:'',src:key,type:'Idiom',loose:false,def:esc(x.meaning),defT:x.meaning,note:x.note||'',exs,ex:exs[0]||'',use:exs.slice(1).join('<br>'),clz:'',ans:[]}})}
+const SECOND='Article + Podcast · 2nd examples';
+const lessonKeys=()=>[...new Set(Object.values(lib).filter(c=>c.type==='Idiom').map(c=>c.src))].sort(new Intl.Collator(undefined,{numeric:true}).compare);
+function idmCards(v){if(v instanceof Set){if(v.size)return[...v].flatMap(x=>idmCards(x));const d=idmCards('');return d.length?d:idmCards(SECOND)}
+ const a=Object.values(lib),list=a.filter(c=>c.type==='Vocab'&&c.tag==='IDI');
+ if(v===SECOND)return a.filter(c=>c.type==='Vocab'&&/^(ART|POD)$/.test(c.tag)&&/<b>/.test(c.use)).map(c=>({c,exs:[c.use]}));
+ const les=a.filter(c=>c.type==='Idiom'&&(!v||c.src===v));
+ const pick=v==='IELTS idiom list'?list:v?les:[...les,...list];
+ return pick.map(c=>({c,exs:(c.exs||[c.ex,c.use]).filter(x=>/<b>/.test(x))}))}
+const IM=[['auto','1 · Auto-teacher','Hands-free: listen and repeat'],['train','Lesson trainer','All steps, in order'],['learn','2 · Learn','Meaning and all examples'],['match','3 · Match','Join idiom and meaning'],['iquiz','4 · Meaning quiz','Pick the right idiom'],['fill','5 · Fill the examples','Every example, one by one'],['build','6 · Build the sentence','Tap the words in order'],['say','7 · Say it','Make a sentence aloud'],['book','8 · Book exercises','From the exercise page']];
+const CM=[['c2auto','C2 Auto-teacher','Hands-free: think, then hear the answer'],['c2','C2 Trainer','Gets harder as you improve'],['c2build','C2 Build it','Tap the words in order'],['c2type','C2 Type it','Exam style, no help'],['c2say','C2 Say it','Say the whole sentence aloud']];
+function shelfAuto(deck){stopAT();S={mode:'sauto',shelf:SHELF,deck,i:0,res:[],flip:false,chk:false};show('sess');$('#act').hidden=false;render();beginAT()}
+const saHead=(tag,i,n)=>`<span class="tag">${tag}</span><span class="topic">${i+1} / ${n}</span>`,cd='<span class="cd" id="cd"></span>';
+function idmAuto(){const v=SF('idiom'),l=idmCards(v).slice(0,Number($('#sn').value));
+ return l.map((x,i)=>{const c=x.c,h=saHead('Auto-teacher',i,l.length),w=`<div class="word">${esc(c.word)}${cd}</div>`;
+  return{id:c.id,word:c.word,sa:{ask:[c.word],tell:[[c.defT],...x.exs.map((e,n)=>[plain(e),n?'rx2':'rx1'])],front:h+w,back:h+w+`<div class="sec def"><div class="l">Meaning</div>${c.def}${c.note?'<br>'+esc(c.note):''}</div>`+x.exs.map(e=>`<div class="sec">${e}</div>`).join('')}}})}
+function c2Auto(){const l=Object.values(lib).filter(c=>c.type==='C2'&&inSF('c2',c.topic)).slice(0,Number($('#sn').value));
+ return l.map((c,i)=>{const end=(/^[,.]/.test(c.af)?'':' ')+c.af,h=saHead('C2 Auto-teacher',i,l.length),top=`<div class="q">${esc(c.q)}</div><div class="kw">${esc(c.key)}</div>`;
+  return{id:c.id,word:c.word,sa:{ask:[c.q,'Key word: '+c.key.toLowerCase()],tell:[[c.q,'rx1'],[c.b+' '+c.a+end],[c.word+'. '+c.defT,'rx2']],front:h+top+`<div class="s2">${esc(c.b)} <span class="blank"></span>${esc(end)}${cd}</div>`,
+   back:h+top+`<div class="s2">${c.ex}${cd}</div><div class="sec def"><div class="l">${esc(c.word)}</div>${c.def}</div>`}}})}
+function openShelf(k){const tp=SHELF===k&&$('#st')?$('#st').value:'';SHELF=k;const a=Object.values(lib),num=new Intl.Collator(undefined,{numeric:true}).compare;let vals,lab;
+ if(k==='speak'){lab='Part';vals=[['Speaking P1','Part 1'],['Cue card','Part 2 · Cue card'],['Part 3','Part 3']].filter(v=>a.some(c=>c.type===v[0]))}
+ else if(k==='c2'){lab='Topic';vals=[...new Set(a.filter(c=>c.type==='C2').map(c=>c.topic))].sort(num).map(x=>[x,x])}
+ else{lab='Lesson';vals=lessonKeys().map(x=>[x,x]);if(a.some(c=>c.type==='Vocab'&&c.tag==='IDI'))vals.push(['IELTS idiom list','IELTS idiom list']);if(idmCards(SECOND).length)vals.push([SECOND,SECOND])}
+ const sel=SF(k),ok=[...sel].filter(x=>vals.some(v=>v[0]===x));if(ok.length!==sel.size){(SET.sf=SET.sf||{})[k]=ok;LS.s('cp_set',SET)}
+ let h=vals.length?`<div class="lbl">${lab} (none selected = all)</div><div class="bar">`+vals.map(v=>`<button class="chip${ok.includes(v[0])?' on':''}" data-f="${esc(v[0])}">${esc(v[1])}</button>`).join('')+'</div>':'';
+ if(k==='speak'){const tps=[...new Set(a.filter(c=>isSp(c)&&inSF('speak',c.type)).map(c=>c.topic).filter(Boolean))].sort(num);h+=`<div class="r2"><label>One topic only <select id="st"><option value="">All topics</option>${tps.map(x=>`<option${x===tp?' selected':''}>${esc(x)}</option>`).join('')}</select></label></div>`}
+ $('#sfb').innerHTML=h;
+ const count=()=>{$('#scnt').textContent=k==='speak'?spCards().length+' cards selected':k==='c2'?a.filter(c=>c.type==='C2'&&inSF('c2',c.topic)).length+' questions selected':idmCards(SF('idiom')).length+' idioms selected'};count();if($('#st'))$('#st').onchange=count;
+ $('#stl').textContent={c2:'C2 shelf',idiom:'Idioms shelf',speak:'Speaking shelf'}[k];$('#smsg').textContent='';
+ $('#sm').innerHTML={c2:CM,idiom:IM,speak:SM}[k].map(m=>`<button data-m="${m[0]}">${m[1]}<small>${m[2]}</small></button>`).join('');show('shelf')}
+$('#sfb').onclick=e=>{const v=e.target.dataset.f;if(!v)return;const x=SF(SHELF);x.has(v)?x.delete(v):x.add(v);(SET.sf=SET.sf||{})[SHELF]=[...x];LS.s('cp_set',SET);openShelf(SHELF)};
+document.querySelector('.shelves').onclick=e=>{const b=e.target.closest('[data-sh]');if(b)openShelf(b.dataset.sh)};
+$('#sm').onclick=e=>{const b=e.target.closest('button');if(!b)return;const m=b.dataset.m;if(SHELF==='speak')return spStart(m);if(m==='c2auto'||m==='auto'){const d=m==='auto'?idmAuto():c2Auto();if(d.length)shelfAuto(d);else $('#smsg').textContent='Add your card file on the Home screen first.';return}
+ if(SHELF==='c2'){$('#msg').textContent='';start(m);if($('#sess').hidden)$('#smsg').textContent='Add C2.html on the Home screen first.'}else idmStart(m)};
+function tasks(mode){const v=SF('idiom'),n=Number($('#sn').value),all=idmCards(v);
+ const some=sh([...all]).sort((a,b)=>(prog[a.c.id]?prog[a.c.id].due:0)-(prog[b.c.id]?prog[b.c.id].due:0)).slice(0,n);
+ const each=()=>some.flatMap(x=>x.exs.map(h=>({k:'fill',x,h})));
+ const T={learn:()=>some.map(x=>({k:'learn',x})),
+  match:()=>{const o=[];for(let i=0;i<some.length;i+=5)o.push({k:'match',set:some.slice(i,i+5)});return o},
+  iquiz:()=>some.map(x=>({k:'iquiz',x})),fill:()=>sh(each()),
+  build:()=>sh(each().filter(t=>{const w=plain(t.h).split(/\s+/).length;return w>2&&w<17})).map(t=>({...t,k:'build'})),
+  say:()=>some.map(x=>({k:'say',x})),
+  book:()=>Object.keys(EX).filter(k=>inSF('idiom',k)).flatMap(k=>[...EX[k].choose.map(q=>({k:'choose',q})),...EX[k].blanks.map(q=>({k:'blank',q})),...EX[k].truefalse.map(q=>({k:'tf',q}))])};
+ if(mode!=='train')return T[mode]();
+ const st=[['learn','Learn'],['match','Match'],['iquiz','Meaning quiz'],['fill','Fill the examples'],['book','Book exercises']].map(([m,name])=>({name,list:T[m]()})).filter(x=>x.list.length);
+ return st.flatMap((x,i)=>{const step=`Step ${i+1} of ${st.length} · ${x.name}`;return[{k:'step',step,name:x.name,no:`Step ${i+1} / ${st.length}`,sm:x.list.length},...x.list.map((t,j)=>({...t,step,sn:j+1,sm:x.list.length}))]})}
+function idmStart(mode,list){const t=list||tasks(mode);if(!t.length){$('#smsg').textContent=mode==='book'?'No exercises here. Pick a lesson file.':'No idioms here yet. Add a lesson file on the Home screen.';return}
+ stopAT();S={mode:'idm',shelf:'idiom',tasks:t,i:0,score:0,total:0,miss:[],im:mode};show('sess');idmShow()}
+function mark(ok,t,c){S.total++;if(ok)S.score++;else S.miss.push(t);if(c)rate(c,ok);$('#ps').textContent=S.score+' correct'}
+function idmNext(){if(++S.i<S.tasks.length)return idmShow();
+ $('#fin').textContent=S.total?S.score+' / '+S.total:'Done';$('#fsub').textContent=S.miss.length?S.miss.length+' to practise again.':'Nicely done!';$('#miss').innerHTML='';
+ const miss=S.miss.map(({step,sn,sm,...t})=>t),m=S.im;$('#redo').disabled=!miss.length;$('#redo').textContent='Practise missed';$('#redo').onclick=()=>idmStart(m,miss);show('done')}
+function nextBtn(label){const a=$('#act');a.hidden=false;a.innerHTML=`<button class="p" id="nx">${label||'Next →'}</button>`;$('#nx').onclick=idmNext}
+function idmShow(){
+ const t=S.tasks[S.i],x=t.x,c=x&&x.c,B=$('#body');B.onclick=null;$('#act').hidden=true;$('#act').innerHTML='';
+ $('#pc').textContent=t.k==='step'?t.no:t.step?`${t.sn} / ${t.sm}`:`${S.i+1} / ${S.tasks.length}`;$('#ps').textContent=S.score+' correct';$('#fill').style.width=S.i/S.tasks.length*100+'%';
+ const head=(n)=>`<span class="tag">${t.step||n}</span>`,exs=a=>a.map(h=>`<div class="sec">${h}<br>${say(plain(h))}</div>`).join('');
+ const info=()=>`<div class="sec def"><div class="l">Meaning</div>${c.def}${c.note?'<br>'+esc(c.note):''}</div>`;
+ const after=(h)=>{$('#fb').innerHTML=h;$('#fb').scrollIntoView({block:'nearest'})};
+ const verdict=ok=>`<div class="${ok?'good':'bad'}">${ok?'✔ Correct':'✘ Not quite'}</div>`;
+ if(t.k==='step'){B.innerHTML=`<span class="tag">Lesson trainer</span><div class="meta">${t.no}</div><div class="word">${t.name}</div><div class="hint">${t.sm} ${t.sm>1?'screens':'screen'} in this step</div>`;nextBtn('Start')}
+ else if(t.k==='learn'){B.innerHTML=head('Learn')+`<div class="word sm">${esc(c.word)}</div>${say(c.word)}${info()}${exs(x.exs)}`;nextBtn()}
+ else if(t.k==='say'){B.innerHTML=head('Say it')+`<div class="word sm">${esc(c.word)}</div><div class="hint">Say your own sentence with it. Then compare.</div><button class="p" id="ck" style="margin-top:14px">Show examples</button><div id="fb" style="width:100%"></div>`;
+  $('#ck').onclick=()=>{$('#ck').hidden=true;after(info()+exs(x.exs));const a=$('#act');a.hidden=false;a.innerHTML='<button class="again" id="ag">Again</button><button class="got" id="gt">Got it</button>';$('#ag').onclick=()=>{mark(false,t,c);idmNext()};$('#gt').onclick=()=>{mark(true,t,c);idmNext()}}}
+ else if(t.k==='match'){const L=sh([...t.set]),R=sh([...t.set]);let a=null,b=null,left=t.set.length;const bad=new Set();
+  B.innerHTML=head('Match')+`<div class="hint" style="margin:0 0 12px">Tap an idiom, then its meaning.</div><div class="pairs">`+L.map((l,i)=>`<button data-l="${t.set.indexOf(l)}">${esc(l.c.word)}</button><button data-r="${t.set.indexOf(R[i])}">${R[i].c.def}</button>`).join('')+'</div>';
+  B.onclick=e=>{const btn=e.target.closest('.pairs button');if(!btn||btn.disabled)return;const isL=btn.dataset.l!==undefined,prev=isL?a:b;if(prev)prev.classList.remove('sel');btn.classList.add('sel');if(isL)a=btn;else b=btn;if(!a||!b)return;
+   const p=t.set[a.dataset.l],q=t.set[b.dataset.r],A=a,Bb=b;a=b=null;A.classList.remove('sel');Bb.classList.remove('sel');
+   if(p.c.def===q.c.def){[A,Bb].forEach(z=>{z.classList.add('ok');z.disabled=true});mark(!bad.has(p),{k:'iquiz',x:p},p.c);if(!--left)nextBtn()}else{bad.add(p);[A,Bb].forEach(z=>z.classList.add('no'));setTimeout(()=>[A,Bb].forEach(z=>z.classList.remove('no')),600)}}}
+ else if(t.k==='iquiz'){let o=sh(idmCards('').filter(y=>y.c.word!==c.word)).slice(0,3);if(o.length<3)o=o.concat(sh(idmCards(SECOND).filter(y=>y.c.word!==c.word)).slice(0,3-o.length));o=sh([x,...o]);
+  B.innerHTML=head('Meaning quiz')+`<div class="defbig">${c.def}</div>`+o.map((y,k)=>`<button class="opt" data-k="${k}">${esc(y.c.word)}</button>`).join('')+'<div id="fb" style="width:100%"></div>';
+  B.onclick=e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const ok=o[b.dataset.k]===x;B.querySelectorAll('.opt').forEach((z,k)=>{z.disabled=true;if(o[k]===x)z.classList.add('c');else if(z===b)z.classList.add('w')});mark(ok,t,c);after(exs(x.exs.slice(0,1)));nextBtn()}}
+ else if(t.k==='fill'){const ans=[];const q=t.h.replace(/<b>(.*?)<\/b>/g,(m,a)=>{ans.push(plain(a));return `<input type="search" class="gap" autocomplete="off" autocapitalize="off" spellcheck="false">`});
+  B.innerHTML=head('Fill the examples')+`<div class="s2">${q}</div><button id="hn" style="margin-top:12px">Show meaning</button><button class="p" id="ck" style="margin-top:10px">Check</button><div id="fb" style="width:100%"></div>`;
+  $('#hn').onclick=()=>{$('#hn').outerHTML=info()};gapCheck(ans.map(a=>[a]),ok=>{mark(ok,t,c);after(verdict(ok)+`<div class="sec"><div class="l">${esc(c.word)}</div>${t.h}</div>${say(plain(t.h))}`)})}
+ else if(t.k==='build'){const words=plain(t.h).split(/\s+/),bank=sh(words.map((w,k)=>k));let got=[];
+  B.innerHTML=head('Build the sentence')+`<div class="sec def"><div class="l">Use: ${esc(c.word)}</div>${c.def}</div><div class="line" id="ln"></div><div class="tiles" id="tl"></div><button class="p" id="ck" style="margin-top:14px">Check</button><div id="fb" style="width:100%"></div>`;
+  const tile=(k,at)=>`<button class="tile" ${at}="${k}">${esc(words[k])}</button>`,draw=()=>{$('#ln').innerHTML=got.map(k=>tile(k,'data-r')).join('');$('#tl').innerHTML=bank.filter(k=>!got.includes(k)).map(k=>tile(k,'data-a')).join('')};draw();let done=false;
+  B.onclick=e=>{const z=e.target.closest('.tile');if(!z||done)return;const d=z.dataset;if(d.a!==undefined)got.push(+d.a);else got=got.filter(k=>k!==+d.r);draw()};
+  $('#ck').onclick=()=>{if(got.length<words.length)return;done=true;const ok=c2n(got.map(k=>words[k]).join(' '))===c2n(words.join(' '));$('#ck').hidden=true;mark(ok,t,c);after(verdict(ok)+`<div class="sec">${t.h}</div>`);nextBtn()}}
+ else if(t.k==='choose'){const q=t.q;B.innerHTML=head('Exercise · choose')+`<div class="hint" style="margin:0 0 10px">Which one means the same as the marked words?</div><div class="s2">${mk(q.q)}</div>`+q.options.map((o,k)=>`<button class="opt" data-k="${k}">${esc(o)}</button>`).join('');
+  B.onclick=e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const ok=+b.dataset.k===q.answer;B.querySelectorAll('.opt').forEach((z,k)=>{z.disabled=true;if(k===q.answer)z.classList.add('c');else if(z===b)z.classList.add('w')});mark(ok,t);nextBtn()}}
+ else if(t.k==='tf'){const q=t.q;B.innerHTML=head('Exercise · true or false')+`<div class="s2">${esc(q.q)}</div><button class="opt" data-v="1">True</button><button class="opt" data-v="0">False</button>`;
+  B.onclick=e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const ok=(b.dataset.v==='1')===!!q.answer;B.querySelectorAll('.opt').forEach(z=>{z.disabled=true;if((z.dataset.v==='1')===!!q.answer)z.classList.add('c');else if(z===b)z.classList.add('w')});mark(ok,t);nextBtn()}}
+ else{const q=t.q,ans=[];const h=esc(q.text).replace(/\{\{(.+?)\}\}/g,(m,a)=>{ans.push(plain(a).split('|'));return `<input type="search" class="gap" autocomplete="off" autocapitalize="off" spellcheck="false">`});
+  B.innerHTML=head('Exercise · fill in')+`<div class="para">${h}</div><button class="p" id="ck" style="margin-top:12px">Check</button><div id="fb" style="width:100%"></div>`;
+  gapCheck(ans,ok=>{mark(ok,t);after(verdict(ok))})}
+ B.scrollTop=0}
+function gapCheck(ans,done){const g=[...document.querySelectorAll('#body .gap')];g.forEach((i,k)=>i.onkeydown=e=>{if(e.key==='Enter')g[k+1]?g[k+1].focus():$('#ck').click()});
+ $('#ck').onclick=()=>{let all=true;g.forEach((i,k)=>{const ok=ans[k].some(a=>c2n(a)===c2n(i.value));i.classList.add(ok?'ok':'no');i.disabled=true;if(!ok){all=false;i.insertAdjacentHTML('afterend',` <b>${esc(ans[k][0])}</b>`)}});$('#ck').hidden=true;done(all);nextBtn()}}
 let DQ='';
 const dcard=c=>`<div class="dr"><div class="dw">${esc(c.word)} <span class="m">${esc(c.meta)}</span></div>${say(c.word)}<div class="sec def"><div class="l">Meaning</div>${c.def}</div>${c.ex?`<div class="sec"><div class="l">Example</div>${c.ex}</div>`:''}${c.use?`<div class="sec"><div class="l">Use it</div>${c.use}</div>`:''}<div class="m" style="margin-top:8px">${esc(c.type)} · ${esc(c.src)}</div></div>`;
 function dsearch(){const q=$('#dq').value.trim().toLowerCase();DQ=q;let r=[];
@@ -257,9 +409,10 @@ async function lookup(){const q=DQ,o=$('#onr');if(!q)return;o.innerHTML='<div cl
   $('#addc').onclick=()=>{const id='Dictionary|'+e.word.toLowerCase();lib[id]={id,word:e.word,meta:[ms[0]?ms[0].pos:'',ph].filter(Boolean).join(' \u00b7 '),lvl:'',topic:'My dictionary',tag:'',role:'',src:'My dictionary',type:'Dictionary',loose:false,def:esc(first.definition||''),defT:first.definition||'',ex:esc(first.example||''),use:'',clz:'',ans:[]};LS.s('cp_lib',lib);$('#addc').textContent='Added \u2713';$('#addc').disabled=true}}
  catch(err){o.innerHTML='<div class="msg">'+(navigator.onLine===false?'You are offline. Online lookup needs internet.':'No result found for \u201c'+esc(q)+'\u201d.')+'</div>'}}
 $('#dq').oninput=dsearch;$('#dq').onkeydown=e=>{if(e.key==='Enter'&&$('#onl'))lookup()};
+Object.values(lib).forEach(c=>{if((c.tag==='C2'||c.tag==='KWT')&&c.type!=='C2'){delete lib[c.id];delete prog[c.id]}});LS.s('cp_lib',lib);LS.s('cp_prog',prog);
 home();
-$('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({lib,prog,st})],{type:'application/json'}));a.download='cp-backup-'+day(0)+'.json';a.click()};
-$('#imp').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());Object.assign(lib,d.lib||{});Object.assign(prog,d.prog||{});if(d.st&&(d.st.streak||0)>=st.streak)st=d.st;LS.s('cp_lib',lib);LS.s('cp_prog',prog);LS.s('cp_st',st);$('#msg').textContent='Backup restored.';home()}catch(x){$('#msg').textContent='That file is not a valid backup.'}e.target.value=''};
+$('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({lib,prog,st,ex:EX})],{type:'application/json'}));a.download='cp-backup-'+day(0)+'.json';a.click()};
+$('#imp').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());Object.assign(lib,d.lib||{});Object.assign(prog,d.prog||{});Object.assign(EX,d.ex||{});LS.s('cp_ex',EX);if(d.st&&(d.st.streak||0)>=st.streak)st=d.st;LS.s('cp_lib',lib);LS.s('cp_prog',prog);LS.s('cp_st',st);$('#msg').textContent='Backup restored.';home()}catch(x){$('#msg').textContent='That file is not a valid backup.'}e.target.value=''};
 try{if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 try{if(window.claude)claude.use('sample').then(s=>{if(s){SAMPLE=s;home()}}).catch(()=>{})}catch(e){}
 </script></body></html>
